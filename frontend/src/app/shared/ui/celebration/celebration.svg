@@ -180,13 +180,13 @@
             <ellipse cx="124" cy="180" rx="18" ry="9" fill="#fff1df" />
           </g>
           <ng-container *ngTemplateOutlet="plic" />
-          <!-- Each arm turns at the shoulder, from down at the side to up in a V. -->
+          <!-- Plic's own little arms, as in its proud mood, turning at the shoulder: down at
+               its sides, then up in a cheer. -->
           @for (side of sides; track side) {
             <g [attr.transform]="side">
-              <g transform="translate(154 118)">
+              <g transform="translate(152 122)">
                 <g class="cel-lab__arm" fill="#7d63ff" stroke="#3b2db0" stroke-width="3">
-                  <rect x="-12" y="-10" width="24" height="76" rx="12" />
-                  <circle cy="66" r="14" />
+                  <ellipse cy="-24" rx="13" ry="27" />
                 </g>
               </g>
             </g>

@@ -412,25 +412,25 @@ svg {
 @keyframes cel-raise {
   0%,
   16% {
-    transform: rotate(-30deg);
+    transform: rotate(150deg);
   }
 
-  // Up in a V just before the burst, then a cheer.
+  // Up in a cheer just before the burst, then a wave.
   44% {
-    transform: rotate(-150deg);
+    transform: rotate(38deg);
   }
 
   50% {
-    transform: rotate(-138deg);
+    transform: rotate(54deg);
   }
 
   60% {
-    transform: rotate(-156deg);
+    transform: rotate(30deg);
   }
 
   70%,
   100% {
-    transform: rotate(-145deg);
+    transform: rotate(42deg);
   }
 }
 
