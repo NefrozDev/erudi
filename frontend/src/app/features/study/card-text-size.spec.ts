@@ -1,4 +1,4 @@
-import { cardTextSize } from './card-text-size';
+import { cardTextSize, longestWord } from './card-text-size';
 
 describe('cardTextSize', () => {
   it.each([
@@ -23,5 +23,23 @@ describe('cardTextSize', () => {
     // 27 characters and a break: as much room as 52 characters on one line.
     expect(cardTextSize('Indépendance\nde la Belgique')).toBe('m');
     expect(cardTextSize('un\ndeux\ntrois\nquatre\ncinq')).toBe('s');
+  });
+});
+
+describe('longestWord', () => {
+  it.each([
+    ['', 1],
+    ['Lima', 4],
+    ['Indépendance de la Belgique', 12],
+    ['un\ndeux\ntrois', 5],
+    ['  to   look  ', 4],
+    ['anticonstitutionnellement', 25],
+  ])('should find the longest word of %j: %i letters', (text, length) => {
+    expect(longestWord(text)).toBe(length);
+  });
+
+  it('should count accented and emoji characters once', () => {
+    expect(longestWord('été')).toBe(3);
+    expect(longestWord('🦊🦊')).toBe(2);
   });
 });

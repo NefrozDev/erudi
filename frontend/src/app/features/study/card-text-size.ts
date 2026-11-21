@@ -17,3 +17,11 @@ export function cardTextSize(text: string): CardTextSize {
   const weight = text.length + breaks * LINE_WEIGHT;
   return SIZES.find(([max]) => weight <= max)?.[1] ?? 'xs';
 }
+
+/**
+ * The length of the text's longest word, at least 1: the card shrinks the type until that word
+ * fits on one line, so a word is not cut in two at the card's edge (unless it is huge).
+ */
+export function longestWord(text: string): number {
+  return Math.max(1, ...text.split(/\s+/).map((word) => [...word].length));
+}

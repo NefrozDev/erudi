@@ -39,7 +39,7 @@ import { CardContent } from '../../core/decks/decks-api';
 import { BoxMeter } from '../../shared/ui/box-meter/box-meter';
 import { Plic } from '../../shared/ui/plic/plic';
 import { CardQuickEdit } from './card-quick-edit/card-quick-edit';
-import { cardTextSize } from './card-text-size';
+import { cardTextSize, longestWord } from './card-text-size';
 
 /** `test` asks 20 cards of a public deck (`explore/:deckId/test`) and saves the score. */
 export type SessionMode = StudyMode | 'test';
@@ -214,6 +214,8 @@ export class StudySession {
   });
   protected readonly questionSize = computed(() => cardTextSize(this.question()));
   protected readonly replySize = computed(() => cardTextSize(this.reply()));
+  protected readonly questionLongestWord = computed(() => longestWord(this.question()));
+  protected readonly replyLongestWord = computed(() => longestWord(this.reply()));
   /** A full quiz may have left due cards behind, even after asking the failed ones again. */
   protected readonly canContinue = computed(
     () =>

@@ -213,6 +213,17 @@ describe('StudySession', () => {
       await click(buttonNamed(host, 'Retourner la carte'));
       expect(query(host, '.flashcard__text').getAttribute('data-size')).toBe('xs');
     });
+
+    it('should give the card the length of the longest word, so it fits on one line', async () => {
+      api.cards.mockReturnValue(
+        of([{ ...cards[0], front: 'Indépendance', back: 'la loi\nanticonstitutionnelle' }]),
+      );
+      await render('practice');
+
+      expect(query(host, '.flashcard__text').style.getPropertyValue('--longest-word')).toBe('12');
+      await click(buttonNamed(host, 'Retourner la carte'));
+      expect(query(host, '.flashcard__text').style.getPropertyValue('--longest-word')).toBe('21');
+    });
   });
 
   describe('asking the failed cards again', () => {

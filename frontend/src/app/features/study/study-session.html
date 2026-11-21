@@ -160,7 +160,11 @@
           <span class="flashcard__corner" aria-hidden="true">?</span>
           <span class="flashcard__corner flashcard__corner--end" aria-hidden="true">?</span>
           <ng-container *ngTemplateOutlet="chip" />
-          <span class="flashcard__text" [attr.data-size]="questionSize()">{{ question() }}</span>
+          <span
+            class="flashcard__text"
+            [attr.data-size]="questionSize()"
+            [style.--longest-word]="questionLongestWord()"
+          >{{ question() }}</span>
           <span class="flashcard__hint flashcard__hint--flip">{{ 'study.tapToFlip' | transloco }}</span>
         </button>
         <div class="study__actions">
@@ -191,7 +195,11 @@
             </svg>
           </span>
           <ng-container *ngTemplateOutlet="chip" />
-          <p class="flashcard__text" [attr.data-size]="replySize()">{{ reply() }}</p>
+          <p
+            class="flashcard__text"
+            [attr.data-size]="replySize()"
+            [style.--longest-word]="replyLongestWord()"
+          >{{ reply() }}</p>
           <p class="flashcard__hint">{{ question() }}</p>
         </section>
 
