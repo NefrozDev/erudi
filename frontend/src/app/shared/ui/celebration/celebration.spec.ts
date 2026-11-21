@@ -80,6 +80,31 @@ describe('Celebration', () => {
     expect(finished).not.toHaveBeenCalled();
   });
 
+  it('should end at once on a click, and only once', async () => {
+    vi.useFakeTimers();
+    const { host, finished } = await render('car');
+
+    host.click();
+    expect(finished).toHaveBeenCalledTimes(1);
+    host.click();
+    vi.advanceTimersByTime(CELEBRATION_MS);
+
+    expect(finished).toHaveBeenCalledTimes(1);
+  });
+
+  it('should end at once on Escape, but not on other keys', async () => {
+    vi.useFakeTimers();
+    const { finished } = await render('podium');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(finished).not.toHaveBeenCalled();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(finished).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(CELEBRATION_MS);
+    expect(finished).toHaveBeenCalledTimes(1);
+  });
+
   it('should play under three seconds, well within the five of WCAG 2.2.2', () => {
     expect(CELEBRATION_MS).toBeLessThanOrEqual(3000);
   });

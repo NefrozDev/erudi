@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { buttonNamed, linkNamed, query, settle, textOf } from '../../../testing/dom';
@@ -7,8 +8,8 @@ import { ExploreApi, TestCard, TestResult } from '../../core/explore/explore-api
 import { SoundEffects } from '../../core/sound/sound-effects';
 import { Card, CardContent, DecksApi } from '../../core/decks/decks-api';
 import { AnswerResult, StudyApi, StudyCard, StudyFilter } from '../../core/study/study-api';
-import { PREFERS_REDUCED_MOTION } from '../../shared/ui/celebration/celebration';
-import { SessionMode, StudySession } from './study-session';
+import { Celebration, PREFERS_REDUCED_MOTION } from '../../shared/ui/celebration/celebration';
+import { CELEBRATE_EVERY, SessionMode, StudySession } from './study-session';
 
 describe('StudySession', () => {
   const cards: StudyCard[] = [
@@ -184,6 +185,8 @@ describe('StudySession', () => {
 
     it('should offer the next due cards, then start over from the first one', async () => {
       api.cards.mockReturnValueOnce(of(many('a'))).mockReturnValueOnce(of(many('b')));
+      // No scene every five cards: it would take the next click.
+      reducedMotion = true;
       await render('quiz', 'd1');
       for (let i = 0; i < 50; i++) {
         await flipAndAnswer('Je savais');
@@ -351,31 +354,80 @@ describe('StudySession', () => {
   });
 
   describe('celebrations', () => {
-    async function answer(knew: boolean): Promise<void> {
-      await click(buttonNamed(host, 'Retourner la carte'));
-      await click(buttonNamed(host, knew ? 'Je savais' : 'Je ne savais pas'));
-    }
+    // Enough cards for two scenes in a row.
+    const many: StudyCard[] = Array.from({ length: 12 }, (_, index) => ({
+      id: `m${index + 1}`,
+      deckId: 'd1',
+      deckName: 'Anglais',
+      front: `question ${index + 1}`,
+      back: `answer ${index + 1}`,
+      box: 1,
+    }));
+    const manyTests: TestCard[] = many.map(({ id, deckName, front, back }) => ({ id, deckName, front, back }));
+
+    beforeEach(() => {
+      api.cards.mockReturnValue(of(many));
+      exploreApi.testCards.mockReturnValue(of(manyTests));
+    });
 
     const scenes = () =>
       [...host.querySelectorAll<HTMLElement>('app-celebration')].map((scene) => scene.dataset['scene']);
 
-    it('should show none before any answer, nor after an unknown one', async () => {
+    /** Lets the scene playing, if any, come to its end, as its timer would. */
+    async function endScene(): Promise<void> {
+      const scene = fixture.debugElement.query(By.directive(Celebration));
+      if (scene !== null) {
+        (scene.componentInstance as Celebration).finished.emit();
+        await settle(fixture);
+      }
+    }
+
+    async function answer(knew: boolean, times = 1): Promise<void> {
+      for (let i = 0; i < times; i++) {
+        await endScene();
+        await flipAndAnswer(knew ? 'Je savais' : 'Je ne savais pas');
+      }
+    }
+
+    it('should play once every five known answers, not before', async () => {
       await render('quiz');
+      expect(CELEBRATE_EVERY).toBe(5);
+
+      await answer(true, 4);
       expect(scenes()).toEqual([]);
 
+      await answer(true);
+      expect(scenes()).toEqual(['rocket']);
+    });
+
+    it('should count known answers, not answers in a row', async () => {
+      await render('practice');
+
+      await answer(true, 3);
       await answer(false);
+      await answer(true);
+      expect(scenes()).toEqual([]);
+
+      await answer(true);
+      expect(scenes()).toEqual(['rocket']);
+    });
+
+    it('should never play after an unknown answer', async () => {
+      await render('quiz');
+
+      await answer(false, 6);
 
       expect(scenes()).toEqual([]);
     });
 
     it.each(['quiz', 'practice', 'test'] as const)(
-      'should play a scene for each known answer in %s, never the same twice in a row',
+      'should play in %s, never the same scene twice in a row',
       async (mode) => {
         await render(mode, mode === 'test' ? 'p1' : undefined);
 
-        await answer(true);
+        await answer(true, 5);
         const first = scenes();
-        await answer(true);
+        await answer(true, 5);
         const second = scenes();
 
         // The draw is mocked just under 1: the last scene, then the last of the others.
@@ -384,30 +436,48 @@ describe('StudySession', () => {
       },
     );
 
-    it('should remove the scene once it is over, but not a newer one', async () => {
+    it('should remove the scene once it is over, but not for an older one', async () => {
       await render('practice');
-      await answer(true);
-      const firstScene = host.querySelector('app-celebration');
-      await answer(true);
-      expect(host.querySelector('app-celebration')).not.toBe(firstScene);
+      await answer(true, 5);
 
-      // The first scene's end comes after it was replaced: the new one stays.
-      fixture.componentInstance['celebrationOver'](1);
+      fixture.componentInstance['celebrationOver'](0);
       await settle(fixture);
-      expect(scenes()).toEqual(['gift']);
+      expect(scenes()).toEqual(['rocket']);
 
-      fixture.componentInstance['celebrationOver'](2);
-      await settle(fixture);
+      await endScene();
       expect(scenes()).toEqual([]);
+    });
+
+    it('should end the scene instead of turning the card, by the card or by the button', async () => {
+      await render('quiz');
+      await answer(true, 5);
+      const question = cardText();
+
+      await click(query(host, 'button.flashcard--front'));
+      expect(scenes()).toEqual([]);
+      expect(host.querySelector('.flashcard--back')).toBeNull();
+      expect(cardText()).toBe(question);
+
+      await click(buttonNamed(host, 'Retourner la carte'));
+      expect(host.querySelector('.flashcard--back')).not.toBeNull();
+
+      await click(buttonNamed(host, 'Je savais'));
+      await answer(true, 4);
+      await click(buttonNamed(host, 'Retourner la carte'));
+      expect(scenes()).toEqual([]);
+      expect(host.querySelector('.flashcard--back')).toBeNull();
     });
 
     it('should leave the session going while a scene plays', async () => {
       await render('quiz');
-      await answer(true);
+      await answer(true, 5);
 
-      expect(textOf(host, '.study__count')).toBe('2/3');
-      expect(api.answer).toHaveBeenCalledExactlyOnceWith('c1', true);
-      expect(sounds.play).toHaveBeenCalledExactlyOnceWith('knew');
+      expect(scenes()).toEqual(['rocket']);
+      expect(textOf(host, '.study__count')).toBe('6/12');
+      expect(api.answer).toHaveBeenCalledTimes(5);
+      expect(api.answer).toHaveBeenLastCalledWith('m5', true);
+      expect(sounds.play).toHaveBeenCalledTimes(5);
+      expect(sounds.play).toHaveBeenLastCalledWith('knew');
       expect(query(host, 'app-celebration').getAttribute('aria-hidden')).toBe('true');
     });
 
@@ -415,19 +485,25 @@ describe('StudySession', () => {
       reducedMotion = true;
       await render('quiz');
 
-      await answer(true);
+      await answer(true, 10);
 
       expect(scenes()).toEqual([]);
-      expect(sounds.play).toHaveBeenCalledExactlyOnceWith('knew');
+      expect(sounds.play).toHaveBeenCalledTimes(10);
     });
 
-    it('should play nothing when the answer could not be saved', async () => {
-      api.answer.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    it('should not count an answer that could not be saved', async () => {
+      for (let i = 0; i < 4; i++) {
+        api.answer.mockReturnValueOnce(of({ box: 3, dueOn: '2026-11-11' }));
+      }
+      api.answer.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
       await render('quiz');
 
-      await answer(true);
-
+      await answer(true, 5);
       expect(scenes()).toEqual([]);
+
+      // Sent again, it counts.
+      await click(buttonNamed(host, 'Je savais'));
+      expect(scenes()).toEqual(['rocket']);
     });
   });
 

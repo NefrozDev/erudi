@@ -64,7 +64,8 @@ const SPARKLES = Array.from({ length: SPARKLE_COUNT }, (_, index) => {
 /**
  * A short scene where Plic celebrates a known answer, popping over the screen and gone in
  * under three seconds (WCAG 2.2.2). Decorative: the session already says the answer counted,
- * so assistive technologies skip it, and it lets clicks through.
+ * so assistive technologies skip it. A click anywhere, or Escape, ends it at once: the click
+ * goes no further, so it never turns the card underneath.
  */
 @Component({
   selector: 'app-celebration',
@@ -75,6 +76,8 @@ const SPARKLES = Array.from({ length: SPARKLE_COUNT }, (_, index) => {
   host: {
     'aria-hidden': 'true',
     '[attr.data-scene]': 'scene()',
+    '(click)': 'end()',
+    '(document:keydown.escape)': 'end()',
   },
 })
 export class Celebration {
@@ -87,8 +90,20 @@ export class Celebration {
   protected readonly sparkles = SPARKLES;
   protected readonly sides = ['', 'translate(200 0) scale(-1 1)'];
 
+  private readonly timer = setTimeout(() => this.end(), CELEBRATION_MS);
+  private over = false;
+
   constructor() {
-    const timer = setTimeout(() => this.finished.emit(), CELEBRATION_MS);
-    inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  }
+
+  /** Says the scene is over, once, whether its time is up or the learner skipped it. */
+  protected end(): void {
+    if (this.over) {
+      return;
+    }
+    this.over = true;
+    clearTimeout(this.timer);
+    this.finished.emit();
   }
 }

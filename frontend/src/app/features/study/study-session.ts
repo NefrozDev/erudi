@@ -57,6 +57,9 @@ interface SessionCard {
 
 const DIRECTIONS: readonly CardDirection[] = ['front', 'back', 'mixed'];
 
+/** Plic plays a scene every this many known answers: at each one, it would soon tire. */
+export const CELEBRATE_EVERY = 5;
+
 /** The answer each arrow key gives once the card is turned over: "knew" on the right. */
 const ANSWER_KEYS: Readonly<Record<string, boolean>> = { ArrowLeft: false, ArrowRight: true };
 
@@ -155,9 +158,11 @@ export class StudySession {
   protected readonly index = signal(0);
   protected readonly flipped = signal(false);
   protected readonly knew = signal(0);
-  /** The scene Plic plays for the last known answer; each has its own id, so it restarts. */
+  /** The scene Plic plays every few known answers; each has its own id. */
   protected readonly celebration = signal<{ id: number; scene: CelebrationScene } | null>(null);
   private celebrations = 0;
+  /** Known answers since the last scene, over the whole session. */
+  private knownSinceCelebration = 0;
   private lastScene: CelebrationScene | undefined;
   protected readonly toReview = signal(0);
   protected readonly answering = signal(false);
@@ -246,6 +251,12 @@ export class StudySession {
   private readonly editButton = viewChild<ElementRef<HTMLElement>>('editButton');
 
   protected flip(): void {
+    // A scene still playing takes the click or key that would turn the card: it ends instead.
+    const playing = this.celebration();
+    if (playing !== null) {
+      this.celebrationOver(playing.id);
+      return;
+    }
     this.flipped.set(true);
     // The button that had the focus is gone: screen readers go on with the answer.
     this.focusAfterRender(this.backFace);
@@ -296,6 +307,11 @@ export class StudySession {
   }
 
   private celebrate(): void {
+    this.knownSinceCelebration += 1;
+    if (this.knownSinceCelebration < CELEBRATE_EVERY) {
+      return;
+    }
+    this.knownSinceCelebration = 0;
     if (this.reducedMotion()) {
       return;
     }
@@ -303,7 +319,6 @@ export class StudySession {
     this.lastScene = scene;
     this.celebration.set({ id: ++this.celebrations, scene });
   }
-
 
   /** Loads the next due cards; the answered ones have moved and are no longer due. */
   protected continueQuiz(): void {

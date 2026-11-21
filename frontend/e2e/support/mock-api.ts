@@ -11,6 +11,8 @@ export interface MockOptions {
   emptyDeck?: boolean;
   /** The Explorer finds nothing. */
   noResults?: boolean;
+  /** Six cards to study instead of two: enough for Plic's scene, every five known answers. */
+  longSession?: boolean;
   /** The intro was already seen on this device, so signing out leads to the sign-in screen. */
   introSeen?: boolean;
 }
@@ -188,9 +190,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
       });
     }
     if (pathname === '/api/study/quiz' || pathname === '/api/study/practice') {
-      return json(
-        options.noDecks ? [] : cards.slice(0, 2).map((c) => ({ ...c, deckName: decks[0].name })),
-      );
+      const studied = options.longSession
+        ? Array.from({ length: 6 }, (_, i) => ({ ...cards[i % cards.length], id: `s${i + 1}` }))
+        : cards.slice(0, 2);
+      return json(options.noDecks ? [] : studied.map((c) => ({ ...c, deckName: decks[0].name })));
     }
     if (pathname === '/api/study/answers') return json({ box: 2, dueOn: '2026-11-12' });
 

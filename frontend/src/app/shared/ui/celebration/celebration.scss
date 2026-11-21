@@ -1,23 +1,23 @@
 // Every scene lasts this long: CELEBRATION_MS in celebration.ts is the same length.
 $duration: 2.6s;
 
-// Over the card, out of the way of clicks: the session goes on underneath.
+// Over the whole screen, so a click anywhere skips the scene instead of reaching the card.
+// The shadow is on this layer: on the panel itself, its clip would cut the shadow off.
 :host {
   position: fixed;
   z-index: 10;
-  top: 50%;
-  left: 50%;
-  width: min(720px, calc(100vw - 16px), (100dvh - 64px) * 4 / 3);
-  aspect-ratio: 4 / 3;
-  pointer-events: none;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
   filter: drop-shadow(0 12px 24px rgb(23 21 59 / 0.3));
-  transform: translate(-50%, -50%);
 }
 
 svg {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: min(720px, calc(100vw - 16px), (100dvh - 64px) * 4 / 3);
+  height: auto;
+  aspect-ratio: 4 / 3;
   // The panel pops in and out; the scene stays inside it.
   // Nothing strays past the panel's rounded corners (28 units of 320 × 240).
   clip-path: inset(0 round 8.75% / 11.67%);
