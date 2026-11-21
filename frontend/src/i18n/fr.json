@@ -470,7 +470,15 @@
   "settings": {
     "title": "Réglages",
     "account": "Compte",
-    "sounds": "Sons des réponses",
+    "sounds": {
+      "title": "Son des réponses",
+      "hint": "Joué après chaque réponse. Choisis-en un pour l'écouter.",
+      "chime": { "name": "Carillon", "description": "Deux notes claires et douces" },
+      "marimba": { "name": "Marimba", "description": "Trois notes boisées qui montent" },
+      "arcade": { "name": "Arcade", "description": "Un bip rétro de jeu vidéo" },
+      "bubble": { "name": "Bulles", "description": "Des bulles qui éclatent" },
+      "off": { "name": "Aucun son", "description": "Révise en silence" }
+    },
     "terms": "Conditions d'utilisation",
     "signOut": "Se déconnecter",
     "manageAccount": "Gérer mon compte Synapse",
@@ -534,7 +542,7 @@
       "whyTitle": "Finalités et bases légales",
       "why": "Ces données servent à fournir le service que tu demandes (article 6.1.b du RGPD) et à le protéger contre les abus (intérêt légitime, article 6.1.f). Elles ne sont pas vendues. Erudi n'affiche actuellement aucune publicité et ne contient aucun traceur ni service tiers ; tout changement sur ce point fera l'objet d'une mise à jour préalable de ces conditions.",
       "cookiesTitle": "Cookies et stockage sur ton appareil",
-      "cookies": "Seuls des cookies strictement nécessaires sont utilisés : celui qui maintient ta connexion, pendant 30 jours au plus, et ceux qui sécurisent une connexion en cours, pendant 15 minutes au plus. Ton navigateur conserve aussi sur ton appareil le fait que tu as vu l'introduction et, le cas échéant, ton choix de couper les sons.",
+      "cookies": "Seuls des cookies strictement nécessaires sont utilisés : celui qui maintient ta connexion, pendant 30 jours au plus, et ceux qui sécurisent une connexion en cours, pendant 15 minutes au plus. Ton navigateur conserve aussi sur ton appareil le fait que tu as vu l'introduction et, le cas échéant, le son choisi pour les réponses.",
       "whereTitle": "Hébergement et durée de conservation",
       "where": "Les données sont hébergées sur un serveur loué à OVHcloud (OVH SAS, France) et conservées tant que ton compte existe.",
       "rightsTitle": "Tes droits",

@@ -8,14 +8,29 @@
     </div>
   </dl>
 
-  <label class="settings__row settings__toggle">
-    {{ 'settings.sounds' | transloco }}
-    <input
-      type="checkbox"
-      [checked]="sounds.enabled()"
-      (change)="sounds.setEnabled($any($event.target).checked)"
-    />
-  </label>
+  <fieldset class="settings__sounds" aria-describedby="settings-sounds-hint">
+    <legend class="settings__legend">{{ 'settings.sounds.title' | transloco }}</legend>
+    <p class="subtitle settings__hint" id="settings-sounds-hint">
+      {{ 'settings.sounds.hint' | transloco }}
+    </p>
+    @for (sound of answerSounds; track sound) {
+      <label class="settings__choice" [class.settings__choice--picked]="sounds.sound() === sound">
+        <span class="settings__choice-text">
+          <span class="settings__choice-name">{{ 'settings.sounds.' + sound + '.name' | transloco }}</span>
+          <span class="settings__choice-description">
+            {{ 'settings.sounds.' + sound + '.description' | transloco }}
+          </span>
+        </span>
+        <input
+          type="radio"
+          name="answer-sound"
+          [value]="sound"
+          [checked]="sounds.sound() === sound"
+          (change)="pickSound(sound)"
+        />
+      </label>
+    }
+  </fieldset>
 
   <nav class="settings__links" [attr.aria-label]="'settings.title' | transloco">
     <a class="settings__row settings__link" routerLink="/terms">

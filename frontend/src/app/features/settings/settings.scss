@@ -43,16 +43,70 @@
   font-size: 0.85rem;
 }
 
-// The answer sounds of the study screen, on or off for this device.
-.settings__toggle {
-  align-items: center;
+// The answer sounds of the study screen, one set for this device: a radio group of cards.
+.settings__sounds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings__legend {
+  float: left;
+  width: 100%;
+  padding: 0;
   font-weight: 500;
+
+  // A floated legend sits in the flow like a heading, so the hint follows it.
+  + * {
+    clear: both;
+  }
+}
+
+.settings__sounds .settings__hint {
+  padding: 0 0 4px;
+}
+
+.settings__choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   cursor: pointer;
 
   input {
+    flex: none;
     width: 24px;
     height: 24px;
     margin: 0;
     accent-color: var(--color-violet);
   }
+}
+
+.settings__choice--picked {
+  border-color: var(--color-violet);
+  background: var(--color-violet-soft);
+}
+
+.settings__choice-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settings__choice-name {
+  font-weight: 600;
+}
+
+.settings__choice-description {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
 }

@@ -40,7 +40,7 @@ describe('Terms', () => {
     await open('/terms');
 
     expect(textOf(host, 'h1')).toBe("Conditions d'utilisation et confidentialité");
-    expect(textOf(host, 'header .subtitle')).toBe('Dernière mise à jour : 15 novembre 2026');
+    expect(textOf(host, 'header .subtitle')).toBe('Dernière mise à jour : 22 novembre 2026');
     expect([...host.querySelectorAll('h2')].map((title) => title.textContent?.trim())).toEqual([
       '1. Erudi',
       '2. Ton compte',
@@ -76,7 +76,7 @@ describe('Terms', () => {
     expect(text).toContain('Aucun mot de passe');
     expect(text).toContain('conservées 14 jours');
     expect(text).toContain('aucun traceur ni service tiers');
-    expect(text).toContain('ton choix de couper les sons');
+    expect(text).toContain('le son choisi pour les réponses');
     // Promises the owner chose not to make.
     expect(text).not.toContain('nous te préviendrons');
     expect(text).not.toContain("il n'y a pas de publicité");

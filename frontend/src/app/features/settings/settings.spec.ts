@@ -6,7 +6,7 @@ import { AuthUser } from '../../core/auth/auth-api';
 import { AuthStore } from '../../core/auth/auth-store';
 import { SYNAPSE_ACCOUNT_URL } from '../../core/auth/synapse-account';
 import { BROWSER_LOCATION } from '../../core/browser/browser-location';
-import { SoundEffects } from '../../core/sound/sound-effects';
+import { AnswerSound, SoundEffects } from '../../core/sound/sound-effects';
 import { Settings } from './settings';
 
 describe('Settings', () => {
@@ -18,8 +18,9 @@ describe('Settings', () => {
   });
   const signOut = vi.fn<() => Promise<string | null>>();
   const assign = vi.fn<(url: string) => void>();
-  const soundsOn = signal(true);
-  const setEnabled = vi.fn((enabled: boolean) => soundsOn.set(enabled));
+  const sound = signal<AnswerSound>('chime');
+  const setSound = vi.fn((picked: AnswerSound) => sound.set(picked));
+  const play = vi.fn();
   let fixture: ComponentFixture<Settings>;
   let host: HTMLElement;
   let navigateByUrl: ReturnType<typeof vi.spyOn>;
@@ -27,15 +28,16 @@ describe('Settings', () => {
   beforeEach(async () => {
     signOut.mockReset().mockResolvedValue('https://auth.example/oidc/session/end');
     assign.mockReset();
-    soundsOn.set(true);
-    setEnabled.mockClear();
+    sound.set('chime');
+    setSound.mockClear();
+    play.mockClear();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: AuthStore, useValue: { user, signOut } },
         { provide: BROWSER_LOCATION, useValue: { assign } },
         { provide: SYNAPSE_ACCOUNT_URL, useValue: 'https://auth.example/account' },
-        { provide: SoundEffects, useValue: { enabled: soundsOn, setEnabled } },
+        { provide: SoundEffects, useValue: { sound, setSound, play } },
       ],
     });
     navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -44,20 +46,48 @@ describe('Settings', () => {
     await fixture.whenStable();
   });
 
-  it('should turn the answer sounds off and on again', async () => {
-    const toggle = host.querySelector<HTMLInputElement>('.settings__toggle input')!;
-    expect(textOf(host, '.settings__toggle')).toBe('Sons des réponses');
-    expect(toggle.checked).toBe(true);
+  const choices = () => [...host.querySelectorAll<HTMLInputElement>('input[name="answer-sound"]')];
+  const choiceNamed = (name: string) =>
+    [...host.querySelectorAll<HTMLLabelElement>('.settings__choice')].find(
+      (label) => label.querySelector('.settings__choice-name')?.textContent?.trim() === name,
+    )!;
 
-    toggle.click();
-    await settle(fixture);
-    expect(setEnabled).toHaveBeenCalledExactlyOnceWith(false);
-    expect(toggle.checked).toBe(false);
+  it('should offer every sound set as one radio group, the one in use checked', () => {
+    const group = host.querySelector('fieldset.settings__sounds')!;
+    expect(textOf(group, 'legend')).toBe('Son des réponses');
+    expect(group.getAttribute('aria-describedby')).toBe('settings-sounds-hint');
+    expect(textOf(host, '#settings-sounds-hint')).toContain('Choisis-en un pour l\x27écouter');
 
-    toggle.click();
+    expect(choices().map((input) => input.value)).toEqual(['chime', 'marimba', 'arcade', 'bubble', 'off']);
+    expect(
+      [...host.querySelectorAll('.settings__choice-name')].map((name) => name.textContent?.trim()),
+    ).toEqual(['Carillon', 'Marimba', 'Arcade', 'Bulles', 'Aucun son']);
+    expect(choices().filter((input) => input.checked).map((input) => input.value)).toEqual(['chime']);
+    expect(choiceNamed('Carillon').classList).toContain('settings__choice--picked');
+    // Nothing plays just by opening the screen.
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('should keep the picked set and play it once, so it can be heard', async () => {
+    choiceNamed('Arcade').click();
     await settle(fixture);
-    expect(setEnabled).toHaveBeenLastCalledWith(true);
-    expect(setEnabled).toHaveBeenCalledTimes(2);
+
+    expect(setSound).toHaveBeenCalledExactlyOnceWith('arcade');
+    expect(play).toHaveBeenCalledExactlyOnceWith('knew');
+    expect(choices().find((input) => input.checked)?.value).toBe('arcade');
+    expect(choiceNamed('Arcade').classList).toContain('settings__choice--picked');
+    expect(choiceNamed('Carillon').classList).not.toContain('settings__choice--picked');
+  });
+
+  it('should turn the sounds off, and show the set saved on this device', async () => {
+    choiceNamed('Aucun son').click();
+    await settle(fixture);
+    expect(setSound).toHaveBeenCalledExactlyOnceWith('off');
+    expect(textOf(choiceNamed('Aucun son'), '.settings__choice-description')).toBe('Révise en silence');
+
+    sound.set('bubble');
+    await settle(fixture);
+    expect(choices().find((input) => input.checked)?.value).toBe('bubble');
   });
 
   it('should show the account e-mail', () => {
