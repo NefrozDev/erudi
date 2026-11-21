@@ -39,6 +39,7 @@ import { CardContent } from '../../core/decks/decks-api';
 import { BoxMeter } from '../../shared/ui/box-meter/box-meter';
 import { Plic } from '../../shared/ui/plic/plic';
 import { CardQuickEdit } from './card-quick-edit/card-quick-edit';
+import { BoxMove, BoxMoves } from './box-moves/box-moves';
 import { cardTextSize, longestWord } from './card-text-size';
 
 /** `test` asks 20 cards of a public deck (`explore/:deckId/test`) and saves the score. */
@@ -86,7 +87,7 @@ function isEditable(target: EventTarget | null): boolean {
 @Component({
   selector: 'app-study-session',
   host: { '(document:keydown)': 'onKeydown($event)' },
-  imports: [BoxMeter, CardQuickEdit, Celebration, NgTemplateOutlet, Plic, RouterLink, TranslocoPipe],
+  imports: [BoxMeter, BoxMoves, CardQuickEdit, Celebration, NgTemplateOutlet, Plic, RouterLink, TranslocoPipe],
   templateUrl: './study-session.html',
   styleUrl: './study-session.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -165,6 +166,8 @@ export class StudySession {
   private knownSinceCelebration = 0;
   private lastScene: CelebrationScene | undefined;
   protected readonly toReview = signal(0);
+  /** Where this quiz round's answers sent the cards, for the end screen. */
+  protected readonly moves = signal<readonly BoxMove[]>([]);
   protected readonly answering = signal(false);
   protected readonly answerFailed = signal(false);
   /** A test's saved score, with the learner's best one. */
@@ -274,9 +277,14 @@ export class StudySession {
       this.answering.set(true);
       this.answerFailed.set(false);
       try {
-        await firstValueFrom(this.api.answer(card.id, knew));
+        const { box } = await firstValueFrom(this.api.answer(card.id, knew));
+        const from = card.box;
+        if (from !== undefined) {
+          this.moves.update((moves) => [...moves, { from, to: box }]);
+        }
       } catch (error) {
-        // 409: another tab already answered this card today. It has moved; carry on.
+        // 409: another tab already answered this card today. It has moved (we do not know
+        // where, so it shows in no box at the end); carry on.
         if (httpStatus(error) !== 409) {
           this.answerFailed.set(true);
           return;
@@ -371,6 +379,7 @@ export class StudySession {
     this.index.set(0);
     this.knew.set(0);
     this.toReview.set(0);
+    this.moves.set([]);
     this.failedCards.set([]);
     this.flipped.set(false);
     // The front of the new first card takes the focus from the button that disappears.

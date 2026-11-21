@@ -36,6 +36,7 @@ Instructions for AI coding agents working in this repository.
 - Nothing loads from another origin, which the privacy policy promises: no CDN, font service or analytics without changing the terms first.
 - Settings (screen 17) has the account, the answer sound (`SoundEffects`, `core/sound`: a set synthesized with Web Audio, or none, kept on the device), the terms and the link to the Synapse account page; the reminder, notifications, theme, language and Premium rows of the mockup are not built yet.
 - Explorer (`features/explore`, `core/explore`): `ExploreApi` covers both the public side (search, sheet, test, copy, report) and the author's publication. The search text and category live in the query string, so "back" finds the same list; the field only follows its own typing, never the address, and the search waits for a pause in typing. `StudySession` runs the public test as a third `mode` (`test`): it posts nothing per card and saves the score at the end.
+- The end of a quiz shows where the answers sent the cards (`app-box-moves`, `features/study/box-moves`): each card flies from its old box to the one the API returned, under 5 seconds and not with reduced motion; practice, tests and retries move no card and show none.
 - Route params, query params (`?deckId=`) and route data (`mode`) reach components as inputs (`withComponentInputBinding()`); specs that render routes must enable it too. Ids from the address bar are encoded before going into an API URL.
 - `timeZoneInterceptor` sends the device's IANA time zone in `X-Time-Zone` with every `/api/` call.
 

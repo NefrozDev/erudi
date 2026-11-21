@@ -140,3 +140,46 @@ async function centreOf(page: Page, selector: string): Promise<[number, number]>
   if (box === null) throw new Error(`${selector} is not on screen`);
   return [box.x + box.width / 2, box.y + box.height / 2];
 }
+
+test.describe('the end of a quiz shows where the cards went', () => {
+  const [done] = screens.filter((screen) => screen.name === 'quiz, done');
+
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('the cards fly to their new box within five seconds (2.2.2)', async ({ page }) => {
+      await openScreen(page, done);
+      const moves = page.locator('app-box-moves');
+      await expect(moves.locator('.box-moves__flight')).toHaveCount(2);
+
+      const ends = await moves.evaluate((element) =>
+        element.getAnimations({ subtree: true }).map((a) => a.effect?.getComputedTiming().endTime),
+      );
+      expect(ends.length, 'the cards move').toBeGreaterThan(0);
+      for (const end of ends) {
+        expect(Number(end)).toBeLessThanOrEqual(5000);
+      }
+      // Both cards were known: from box 1 to 2 and from 2 to 3.
+      await expect(moves.locator('.box-moves__count')).toHaveText([
+        '0 carte',
+        '1 carte',
+        '1 carte',
+        '0 carte',
+        '0 carte',
+      ]);
+    });
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('the boxes show as they end up, nothing flies', async ({ page }) => {
+      await openScreen(page, done);
+      const moves = page.locator('app-box-moves');
+
+      await expect(moves.locator('.box-moves__flight').first()).toBeHidden();
+      expect(await moves.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+      await expect(moves.locator('.box-moves__count').nth(1)).toBeVisible();
+    });
+  });
+});

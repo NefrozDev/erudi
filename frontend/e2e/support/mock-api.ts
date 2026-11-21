@@ -69,6 +69,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
     await page.addInitScript(() => localStorage.setItem('erudi.onboarding-seen', 'true'));
   }
 
+  const studied = () =>
+    options.longSession
+      ? Array.from({ length: 6 }, (_, i) => ({ ...cards[i % cards.length], id: `s${i + 1}` }))
+      : cards.slice(0, 2);
+
   await page.route('**/api/**', async (route: Route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -190,12 +195,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
       });
     }
     if (pathname === '/api/study/quiz' || pathname === '/api/study/practice') {
-      const studied = options.longSession
-        ? Array.from({ length: 6 }, (_, i) => ({ ...cards[i % cards.length], id: `s${i + 1}` }))
-        : cards.slice(0, 2);
-      return json(options.noDecks ? [] : studied.map((c) => ({ ...c, deckName: decks[0].name })));
+      return json(
+        options.noDecks ? [] : studied().map((c) => ({ ...c, deckName: decks[0].name })),
+      );
     }
-    if (pathname === '/api/study/answers') return json({ box: 2, dueOn: '2026-11-12' });
+    if (pathname === '/api/study/answers') {
+      // As the API does: one box up when known, back to box 1 otherwise.
+      const { cardId, knew } = request.postDataJSON() as { cardId: string; knew: boolean };
+      const box = studied().find((c) => c.id === cardId)?.box ?? 1;
+      return json({ box: knew ? Math.min(box + 1, 5) : 1, dueOn: '2026-11-12' });
+    }
 
     if (pathname === '/api/explore') return json(options.noResults ? [] : [publicDeck]);
     const explore = /^\/api\/explore\/([^/]+)(\/.*)?$/.exec(pathname);

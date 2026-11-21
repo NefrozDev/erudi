@@ -54,6 +54,9 @@
             <dd class="study__stat-value study__stat-value--again">{{ toReview() }}</dd>
           </div>
         </dl>
+        @if (kind() === 'quiz' && moves().length > 0) {
+          <app-box-moves [moves]="moves()" />
+        }
         @if (kind() === 'practice') {
           <p class="study__end-text">{{ 'study.done.practiceNote' | transloco }}</p>
         }

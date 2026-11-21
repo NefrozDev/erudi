@@ -518,6 +518,68 @@ describe('StudySession', () => {
     });
   });
 
+  describe('where the cards went', () => {
+    const boxCounts = () =>
+      [...host.querySelectorAll('app-box-moves .box-moves__count')].map((count) => count.textContent?.trim());
+
+    beforeEach(() => {
+      // Known: one box up; not known: back to box 1, as the API does.
+      api.answer.mockImplementation((cardId, knew) => {
+        const box = cards.find((card) => card.id === cardId)!.box;
+        return of({ box: knew ? Math.min(box + 1, 5) : 1, dueOn: '2026-11-11' });
+      });
+    });
+
+    it('should show each card in the box the quiz sent it to', async () => {
+      await render('quiz');
+      await flipAndAnswer('Je savais');
+      await flipAndAnswer('Je ne savais pas');
+      await flipAndAnswer('Je savais');
+
+      // c1: box 2 to 3; c2: box 1 to 1; c3: box 4 to 5.
+      expect(boxCounts()).toEqual(['1 carte', '0 carte', '1 carte', '0 carte', '1 carte']);
+      const flights = [...host.querySelectorAll<HTMLElement>('.box-moves__flight')];
+      expect(flights.map((flight) => flight.dataset['direction'])).toEqual(['up', 'stay', 'up']);
+    });
+
+    it('should leave out a card another tab had already moved', async () => {
+      api.answer.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409 })));
+      await render('quiz');
+      for (let i = 0; i < 3; i++) {
+        await flipAndAnswer('Je savais');
+      }
+
+      // c1 is left out; c2: box 1 to 2; c3: box 4 to 5.
+      expect(host.querySelectorAll('.box-moves__flight')).toHaveLength(2);
+      expect(boxCounts()).toEqual(['0 carte', '1 carte', '0 carte', '0 carte', '1 carte']);
+    });
+
+    it('should show no boxes after practice, a test or a retry, where no card moves', async () => {
+      await render('practice');
+      for (let i = 0; i < 3; i++) {
+        await flipAndAnswer('Je savais');
+      }
+      expect(host.querySelector('app-box-moves')).toBeNull();
+
+      fixture.destroy();
+      await render('test', 'p1');
+      for (let i = 0; i < 3; i++) {
+        await flipAndAnswer('Je savais');
+      }
+      expect(host.querySelector('app-box-moves')).toBeNull();
+
+      fixture.destroy();
+      await render('quiz');
+      await flipAndAnswer('Je ne savais pas');
+      await flipAndAnswer('Je savais');
+      await flipAndAnswer('Je savais');
+      expect(host.querySelector('app-box-moves')).not.toBeNull();
+      await click(buttonNamed(host, 'Revoir la carte ratée'));
+      await flipAndAnswer('Je savais');
+      expect(host.querySelector('app-box-moves')).toBeNull();
+    });
+  });
+
   describe('card faces', () => {
     it('should mark the question with a "?" and the answer with a star, hidden from screen readers', async () => {
       await render('quiz');

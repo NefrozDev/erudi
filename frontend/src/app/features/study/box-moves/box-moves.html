@@ -1,0 +1,33 @@
+<figure class="box-moves" [style.--reveal-at]="revealAt()">
+  <figcaption class="box-moves__caption">{{ 'study.done.moves.title' | transloco }}</figcaption>
+  <div class="box-moves__stage">
+    <ol class="box-moves__boxes">
+      @for (box of boxes(); track box.number) {
+        <li
+          class="box-moves__box"
+          [attr.data-box]="box.number"
+          [class.box-moves__box--empty]="box.count === 0"
+        >
+          <span class="box-moves__drawer" aria-hidden="true">
+            <span class="box-moves__peek"></span>
+            <span class="box-moves__front">{{ box.number }}</span>
+          </span>
+          <span class="visually-hidden">{{ 'study.done.moves.box' | transloco: { box: box.number } }}</span>
+          <span class="box-moves__count">{{ box.countKey | transloco: { count: box.count } }}</span>
+        </li>
+      }
+    </ol>
+    <div class="box-moves__flights" aria-hidden="true">
+      @for (flight of flights(); track $index) {
+        <span
+          class="box-moves__flight"
+          [attr.data-direction]="flight.direction"
+          [style.--from]="flight.from"
+          [style.--to]="flight.to"
+          [style.--delay]="flight.delay"
+          [style.--spin]="flight.spin"
+        ></span>
+      }
+    </div>
+  </div>
+</figure>

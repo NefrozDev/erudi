@@ -1,0 +1,211 @@
+$flight: 0.9s; // FLIGHT_SECONDS in box-moves.ts
+$sky: 96px; // Room above the boxes for the cards' arcs.
+
+:host {
+  display: block;
+  align-self: stretch;
+}
+
+.box-moves {
+  margin: 0;
+  padding: 16px 12px 14px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-night);
+}
+
+.box-moves__caption {
+  font-weight: 700;
+}
+
+// The flights are placed on the stage's width: one column (20cqi) per box.
+.box-moves__stage {
+  position: relative;
+  container-type: inline-size;
+  padding-top: $sky;
+}
+
+.box-moves__boxes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.box-moves__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  --tile: var(--color-tile-coral);
+
+  &[data-box='2'] {
+    --tile: var(--color-tile-yellow);
+  }
+
+  &[data-box='3'] {
+    --tile: var(--color-tile-mint);
+  }
+
+  &[data-box='4'] {
+    --tile: var(--color-tile-violet);
+  }
+
+  &[data-box='5'] {
+    --tile: var(--color-yellow);
+  }
+}
+
+// An open box: the cards that landed peek out of its top.
+.box-moves__drawer {
+  position: relative;
+  display: block;
+  width: min(68px, 17cqi);
+  aspect-ratio: 1;
+}
+
+.box-moves__front {
+  position: absolute;
+  inset: 30% 0 0;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--color-violet-dark);
+  border-radius: 6px 6px 12px 12px;
+  background: var(--tile);
+  color: var(--color-violet-dark);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.box-moves__peek {
+  position: absolute;
+  inset: 6% 22% 40%;
+  border: 2px solid var(--color-violet-dark);
+  border-radius: 4px;
+  background: var(--color-surface);
+  box-shadow: 6px -3px 0 -1px var(--color-surface), 6px -3px 0 1px var(--color-violet-dark);
+  opacity: 0;
+  animation: box-moves-reveal 0.3s ease-out var(--reveal-at) both;
+}
+
+.box-moves__box--empty .box-moves__peek {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .box-moves__box:not(.box-moves__box--empty) .box-moves__drawer {
+    animation: box-moves-land 0.45s ease-out var(--reveal-at);
+  }
+}
+
+.box-moves__count {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  animation: box-moves-reveal 0.3s ease-out var(--reveal-at) both;
+}
+
+.box-moves__box:not(.box-moves__box--empty) .box-moves__count {
+  color: var(--color-night);
+  font-weight: 700;
+}
+
+.box-moves__flights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// A small card rising from its box, arcing over to its new one and dropping in.
+.box-moves__flight {
+  --shift: calc((var(--to) - var(--from)) * 20cqi);
+
+  position: absolute;
+  top: calc(#{$sky} + 8px);
+  left: calc((var(--from) - 0.5) * 20cqi);
+  width: 28px;
+  height: 38px;
+  border: 3px solid var(--color-success);
+  border-radius: 6px;
+  // Two lines of "text" on the card.
+  background:
+    linear-gradient(currentcolor, currentcolor) 50% 38% / 60% 3px no-repeat,
+    linear-gradient(currentcolor, currentcolor) 50% 62% / 40% 3px no-repeat,
+    var(--color-surface);
+  box-shadow: 0 4px 8px rgb(23 21 59 / 0.25);
+  color: var(--color-success);
+  opacity: 0;
+  animation: box-moves-fly $flight ease-in-out var(--delay) both;
+
+  &[data-direction='down'] {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+
+  &[data-direction='stay'] {
+    border-color: var(--color-violet-dark);
+    color: var(--color-violet-dark);
+  }
+}
+
+@keyframes box-moves-fly {
+  0% {
+    transform: translate(-50%, 0) scale(0.5);
+    opacity: 0;
+  }
+
+  15% {
+    transform: translate(-50%, -44px) scale(1);
+    opacity: 1;
+  }
+
+  55% {
+    transform: translate(calc(-50% + var(--shift) / 2), -86px) rotate(var(--spin));
+  }
+
+  85% {
+    transform: translate(calc(-50% + var(--shift)), -30px) rotate(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(calc(-50% + var(--shift)), 10px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes box-moves-reveal {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes box-moves-land {
+  40% {
+    transform: translateY(4px) scale(1.08, 0.92);
+  }
+}
+
+// No flights: the boxes and their counts show as they end up.
+@media (prefers-reduced-motion: reduce) {
+  .box-moves__flights {
+    display: none;
+  }
+
+  .box-moves__peek,
+  .box-moves__count {
+    animation: none;
+    opacity: 1;
+  }
+}

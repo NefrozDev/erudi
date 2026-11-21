@@ -249,7 +249,15 @@
       "percent": "{{score}} %",
       "newBest": "C'est ton meilleur score !",
       "best": "Ton meilleur score : {{score}} %",
-      "resultError": "Ton score n'a pas été enregistré."
+      "resultError": "Ton score n'a pas été enregistré.",
+      "moves": {
+        "title": "Où sont rangées tes cartes",
+        "box": "Boîte {{box}} :",
+        "cards": {
+          "one": "{{count}} carte",
+          "other": "{{count}} cartes"
+        }
+      }
     },
     "empty": {
       "quizTitle": "Rien à réviser pour l'instant",
