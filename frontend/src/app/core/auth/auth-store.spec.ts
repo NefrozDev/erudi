@@ -5,12 +5,11 @@ import { AuthApi, AuthUser, SignOutResponse } from './auth-api';
 import { AuthStore } from './auth-store';
 
 describe('AuthStore', () => {
-  const user: AuthUser = { id: '1', username: 'chloe', email: 'chloe@example.be', termsAccepted: false };
+  const user: AuthUser = { id: '1', username: 'chloe', email: 'chloe@example.be' };
   const failure = new HttpErrorResponse({ status: 500 });
   let api: {
     getSession: ReturnType<typeof vi.fn<() => Observable<AuthUser>>>;
     logout: ReturnType<typeof vi.fn<() => Observable<SignOutResponse>>>;
-    acceptTerms: ReturnType<typeof vi.fn<() => Observable<AuthUser>>>;
   };
   let store: AuthStore;
 
@@ -18,7 +17,6 @@ describe('AuthStore', () => {
     api = {
       getSession: vi.fn(() => of(user)),
       logout: vi.fn(() => of({ redirectTo: 'https://auth.example/oidc/session/end' })),
-      acceptTerms: vi.fn(() => of({ ...user, termsAccepted: true })),
     };
     TestBed.configureTestingModule({ providers: [{ provide: AuthApi, useValue: api }] });
     store = TestBed.inject(AuthStore);
@@ -57,16 +55,5 @@ describe('AuthStore', () => {
     await expect(store.signOut()).resolves.toBeNull();
 
     expect(store.user()).toBeNull();
-  });
-
-  it("should keep the user updated by accepting Erudi's terms, and as it was when that fails", async () => {
-    await store.restore();
-    api.acceptTerms.mockReturnValueOnce(throwError(() => failure));
-
-    await expect(store.acceptTerms()).rejects.toBe(failure);
-    expect(store.user()?.termsAccepted).toBe(false);
-
-    await store.acceptTerms();
-    expect(store.user()?.termsAccepted).toBe(true);
   });
 });

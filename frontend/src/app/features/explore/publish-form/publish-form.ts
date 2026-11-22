@@ -13,6 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { httpStatus } from '../../../core/api/api-errors';
+import { SYNAPSE_TERMS_URL } from '../../../core/auth/synapse-account';
 import { DecksApi } from '../../../core/decks/decks-api';
 import { DeckCategory, ExploreApi } from '../../../core/explore/explore-api';
 import { visibleError } from '../../../shared/forms/field-errors';
@@ -42,6 +43,8 @@ export class PublishForm {
   private readonly decksApi = inject(DecksApi);
   private readonly exploreApi = inject(ExploreApi);
   private readonly router = inject(Router);
+  /** The terms' section on user content and publishing. */
+  protected readonly contentTermsUrl = `${inject(SYNAPSE_TERMS_URL)}#content`;
 
   /** From the query string; absent when coming from the Explorer. */
   readonly deckId = input<string>();

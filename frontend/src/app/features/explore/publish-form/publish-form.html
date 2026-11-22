@@ -118,7 +118,7 @@
           <p class="subtitle">
             {{ 'explore.publish.terms' | transloco }}
             <!-- A new tab keeps what was typed in this form. -->
-            <a class="text-link" routerLink="/terms" target="_blank" rel="noopener">
+            <a class="text-link" [href]="contentTermsUrl" target="_blank" rel="noopener">
               {{ 'explore.publish.readTerms' | transloco }}
             </a>
           </p>

@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { routes } from './app.routes';
 import { AuthUser, signInUrl } from './core/auth/auth-api';
 import { AuthStore } from './core/auth/auth-store';
+import { SYNAPSE_ACCOUNT_URL } from './core/auth/synapse-account';
 import { BROWSER_LOCATION } from './core/browser/browser-location';
 import { Deck, DecksApi } from './core/decks/decks-api';
 import { ExploreApi, PublicDeck } from './core/explore/explore-api';
@@ -85,6 +86,7 @@ describe('app routes', () => {
         { provide: StudyApi, useValue: studyApi },
         { provide: ExploreApi, useValue: exploreApi },
         { provide: BROWSER_LOCATION, useValue: { assign } },
+        { provide: SYNAPSE_ACCOUNT_URL, useValue: 'https://auth.example/account' },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -97,7 +99,7 @@ describe('app routes', () => {
   }
 
   function signIn(): void {
-    user.set({ id: '1', username: 'chloe', email: 'chloe@example.be', termsAccepted: true });
+    user.set({ id: '1', username: 'chloe', email: 'chloe@example.be' });
   }
 
   /** The address the API comes back to when the silent sign-in found no Synapse session. */
@@ -165,12 +167,12 @@ describe('app routes', () => {
     },
   );
 
-  it("should ask a newcomer from another Synapse app for Erudi's terms before anything else", async () => {
-    user.set({ id: '1', username: 'chloe', email: 'chloe@example.be', termsAccepted: false });
+  it('should open any screen to a newcomer from another Synapse app: the account terms cover Erudi', async () => {
+    signIn();
 
-    expect(await visit('/decks/new')).toBe('/accept-terms');
-    expect(harness.fixture.nativeElement.querySelector('app-accept-terms')).not.toBeNull();
-    expect(TestBed.inject(Title).getTitle()).toBe('Bienvenue · Erudi');
+    expect(await visit('/decks/new')).toBe('/decks/new');
+    // The former terms screen leads home.
+    expect(await visit('/accept-terms')).toBe('/');
   });
 
   it('should send the old account deletion screen to the settings', async () => {
@@ -179,16 +181,14 @@ describe('app routes', () => {
     expect(await visit('/settings/delete-account')).toBe('/settings');
   });
 
-  it('should open the terms whether signed in or not, full screen', async () => {
-    const root = harness.fixture.nativeElement as HTMLElement;
-
-    expect(await visit('/terms')).toBe('/terms');
-    expect(root.querySelector('app-terms')).not.toBeNull();
-    expect(TestBed.inject(Title).getTitle()).toBe("Conditions d'utilisation · Erudi");
+  it("should send /terms to the Synapse account's terms, shared by every app, signed in or not", async () => {
+    expect(await visit('/terms')).not.toBe('/terms');
+    expect(assign).toHaveBeenCalledExactlyOnceWith('https://auth.example/terms');
 
     signIn();
-    expect(await visit('/terms')).toBe('/terms');
-    expect(root.querySelector('app-tab-shell')).toBeNull();
+    await visit('/terms');
+    expect(assign).toHaveBeenCalledTimes(2);
+    expect(assign).toHaveBeenLastCalledWith('https://auth.example/terms');
   });
 
   it('should open the tabs for a signed-in user, inside the shell', async () => {

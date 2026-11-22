@@ -1,5 +1,8 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { signedInGuard, signedOutGuard, termsPendingGuard } from './core/auth/auth-guards';
+import { signedInGuard, signedOutGuard } from './core/auth/auth-guards';
+import { SYNAPSE_TERMS_URL } from './core/auth/synapse-account';
+import { BROWSER_LOCATION } from './core/browser/browser-location';
 
 export const routes: Routes = [
   {
@@ -14,23 +17,22 @@ export const routes: Routes = [
     canActivate: [signedOutGuard],
     loadComponent: () => import('./features/auth/sign-in/sign-in').then((m) => m.SignIn),
   },
-  {
-    // The first screen after a first sign-in: Erudi's own terms.
-    path: 'accept-terms',
-    title: 'titles.acceptTerms',
-    canActivate: [termsPendingGuard],
-    loadComponent: () =>
-      import('./features/auth/accept-terms/accept-terms').then((m) => m.AcceptTerms),
-  },
+  // Erudi's own terms, once asked for there, gave way to the Synapse account's.
+  { path: 'accept-terms', redirectTo: '' },
   // Accounts, passwords and their recovery moved to the Synapse account.
   { path: 'sign-up', redirectTo: 'sign-in' },
   { path: 'forgot-password', redirectTo: 'sign-in' },
   { path: 'reset-password', redirectTo: 'sign-in' },
   {
-    // Public: the terms are read before accepting them.
+    // The terms of every Synapse app, Erudi's included, live with the account.
     path: 'terms',
-    title: 'titles.terms',
-    loadComponent: () => import('./features/legal/terms').then((m) => m.Terms),
+    canActivate: [
+      () => {
+        inject(BROWSER_LOCATION).assign(inject(SYNAPSE_TERMS_URL));
+        return false;
+      },
+    ],
+    children: [],
   },
   {
     path: '',

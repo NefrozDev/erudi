@@ -27,8 +27,6 @@ export const screens: Screen[] = [
   },
   { name: 'sign-in', url: '/sign-in', mock: { session: 'signed-out' } },
   { name: 'sign-in cancelled', url: '/sign-in?signIn=cancelled', mock: { session: 'signed-out' } },
-  { name: 'terms', url: '/terms', mock: { session: 'signed-out' } },
-  { name: 'accept terms', url: '/accept-terms', mock: { session: 'terms-pending' } },
   { name: 'home', url: '/' },
   { name: 'home without decks', url: '/', mock: { noDecks: true } },
   {

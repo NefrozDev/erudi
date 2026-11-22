@@ -15,7 +15,6 @@ describe('Home', () => {
     id: '1',
     username: 'chloe',
     email: 'chloe@example.be',
-    termsAccepted: true,
   });
   const list = vi.fn<() => Observable<Deck[]>>();
   const summary = vi.fn<() => Observable<StudySummary>>();

@@ -6,8 +6,6 @@ export interface AuthUser {
   id: string;
   username: string;
   email: string;
-  /** False until Erudi's own terms are accepted, on its first screen after signing in. */
-  termsAccepted: boolean;
 }
 
 /** Where to send the browser after signing out of Erudi: the identity service. */
@@ -45,9 +43,5 @@ export class AuthApi {
 
   logout(): Observable<SignOutResponse> {
     return this.http.post<SignOutResponse>('/api/auth/logout', null);
-  }
-
-  acceptTerms(): Observable<AuthUser> {
-    return this.http.post<AuthUser>('/api/account/terms', null);
   }
 }

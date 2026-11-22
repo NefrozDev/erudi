@@ -115,8 +115,10 @@ describe('PublishForm', () => {
     expect(linkNamed(host, 'Mes paquets').getAttribute('href')).toBe('/');
     expect(textOf(host, 'p.subtitle')).toContain('Ton pseudo sera visible comme auteur.');
     const terms = linkNamed(host, "Lire les conditions d'utilisation");
-    expect(terms.getAttribute('href')).toBe('/terms');
+    // The shared terms' section on publishing, in a new tab that keeps the form.
+    expect(terms.getAttribute('href')).toMatch(/^https?:\/\/[^/]+\/terms#content$/);
     expect(terms.target).toBe('_blank');
+    expect(terms.rel).toBe('noopener');
     expect(explore.getPublication).not.toHaveBeenCalled();
   });
 

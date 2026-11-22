@@ -1,7 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 
-/** Who the API says is signed in: nobody, a newcomer who has not accepted the terms, or a learner. */
-export type Session = 'signed-out' | 'terms-pending' | 'learner';
+/** Who the API says is signed in: nobody or a learner. */
+export type Session = 'signed-out' | 'learner';
 
 export interface MockOptions {
   session?: Session;
@@ -17,12 +17,11 @@ export interface MockOptions {
   introSeen?: boolean;
 }
 
-const user = (termsAccepted: boolean) => ({
+const user = {
   id: 'u1',
   username: 'Nefroz',
   email: 'nefroz@example.com',
-  termsAccepted,
-});
+};
 
 const decks = [
   {
@@ -88,11 +87,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
       });
 
     if (pathname === '/api/auth/session') {
-      return session === 'signed-out'
-        ? route.fulfill({ status: 401 })
-        : json(user(session === 'learner'));
+      return session === 'signed-out' ? route.fulfill({ status: 401 }) : json(user);
     }
-    if (pathname === '/api/account/terms' && method === 'POST') return json(user(true));
     if (pathname === '/api/auth/logout') return json({ redirectTo: '/sign-in' });
 
     if (pathname === '/api/decks' && method === 'GET') return json(myDecks);

@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthApi, AuthUser, signInUrl } from './auth-api';
 
 describe('AuthApi', () => {
-  const user: AuthUser = { id: '1', username: 'chloe', email: 'chloe@example.be', termsAccepted: true };
+  const user: AuthUser = { id: '1', username: 'chloe', email: 'chloe@example.be' };
   let api: AuthApi;
   let http: HttpTestingController;
 
@@ -28,7 +28,7 @@ describe('AuthApi', () => {
     expect(signInUrl('/', 'fr', false)).not.toContain('silent');
   });
 
-  it('should read the session, sign out and accept the terms on the API', async () => {
+  it('should read the session and sign out on the API', async () => {
     const session = firstValueFrom(api.getSession());
     http.expectOne({ method: 'GET', url: '/api/auth/session' }).flush(user);
     expect(await session).toEqual(user);
@@ -38,9 +38,5 @@ describe('AuthApi', () => {
       .expectOne({ method: 'POST', url: '/api/auth/logout' })
       .flush({ redirectTo: 'https://auth.example/oidc/session/end' });
     expect(await logout).toEqual({ redirectTo: 'https://auth.example/oidc/session/end' });
-
-    const accepted = firstValueFrom(api.acceptTerms());
-    http.expectOne({ method: 'POST', url: '/api/account/terms' }).flush(user);
-    expect(await accepted).toEqual(user);
   });
 });

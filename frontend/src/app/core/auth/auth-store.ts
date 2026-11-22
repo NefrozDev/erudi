@@ -38,11 +38,6 @@ export class AuthStore {
     }
   }
 
-  /** Erudi's own terms; rejects with the HTTP error, keeping the user as they were. */
-  async acceptTerms(): Promise<void> {
-    this.currentUser.set(await firstValueFrom(this.api.acceptTerms()));
-  }
-
   /** The server ended the session (expired, or signed out on another app or device). */
   clear(): void {
     this.currentUser.set(null);

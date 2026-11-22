@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthStore } from '../../core/auth/auth-store';
-import { SYNAPSE_ACCOUNT_URL } from '../../core/auth/synapse-account';
+import { SYNAPSE_ACCOUNT_URL, SYNAPSE_TERMS_URL } from '../../core/auth/synapse-account';
 import { BROWSER_LOCATION } from '../../core/browser/browser-location';
 import { ANSWER_SOUNDS, AnswerSound, SoundEffects } from '../../core/sound/sound-effects';
 
@@ -23,6 +23,7 @@ export class Settings {
 
   protected readonly auth = inject(AuthStore);
   protected readonly accountUrl = inject(SYNAPSE_ACCOUNT_URL);
+  protected readonly termsUrl = inject(SYNAPSE_TERMS_URL);
   protected readonly sounds = inject(SoundEffects);
   protected readonly answerSounds = ANSWER_SOUNDS;
   protected readonly signingOut = signal(false);

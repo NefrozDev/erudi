@@ -14,7 +14,6 @@ describe('Settings', () => {
     id: '1',
     username: 'chloe',
     email: 'chloe@example.be',
-    termsAccepted: true,
   });
   const signOut = vi.fn<() => Promise<string | null>>();
   const assign = vi.fn<(url: string) => void>();
@@ -96,8 +95,11 @@ describe('Settings', () => {
     expect(textOf(host, 'dd')).toBe('chloe@example.be');
   });
 
-  it('should open the terms, and the Synapse account in a new tab for the rest (screen 17)', () => {
-    expect(linkNamed(host, "Conditions d'utilisation").getAttribute('href')).toBe('/terms');
+  it('should open the shared terms and the Synapse account in new tabs (screen 17)', () => {
+    const terms = linkNamed(host, "Conditions d'utilisation");
+    expect(terms.getAttribute('href')).toBe('https://auth.example/terms');
+    expect(terms.target).toBe('_blank');
+    expect(terms.rel).toBe('noopener');
     const account = linkNamed(host, 'Gérer mon compte Synapse');
     expect(account.getAttribute('href')).toBe('https://auth.example/account');
     expect(account.target).toBe('_blank');

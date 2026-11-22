@@ -16,7 +16,9 @@
     @for (sound of answerSounds; track sound) {
       <label class="settings__choice" [class.settings__choice--picked]="sounds.sound() === sound">
         <span class="settings__choice-text">
-          <span class="settings__choice-name">{{ 'settings.sounds.' + sound + '.name' | transloco }}</span>
+          <span class="settings__choice-name">{{
+            'settings.sounds.' + sound + '.name' | transloco
+          }}</span>
           <span class="settings__choice-description">
             {{ 'settings.sounds.' + sound + '.description' | transloco }}
           </span>
@@ -33,7 +35,7 @@
   </fieldset>
 
   <nav class="settings__links" [attr.aria-label]="'settings.title' | transloco">
-    <a class="settings__row settings__link" routerLink="/terms">
+    <a class="settings__row settings__link" [href]="termsUrl" target="_blank" rel="noopener">
       {{ 'settings.terms' | transloco }}
     </a>
     <a
