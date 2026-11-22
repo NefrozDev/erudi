@@ -49,6 +49,7 @@ public sealed record StudySummaryResponse(int ReviewedToday, int DueCount, IRead
 /// <param name="SuccessRate">Known answers of the last 30 days in percent; <c>null</c> without any.</param>
 /// <param name="MasteredCount">Cards in the last boxes (<see cref="LeitnerSchedule.MasteredFromBox"/>).</param>
 /// <param name="LastDays">The last 14 days, oldest first, today last.</param>
+/// <param name="Milestones">The figures badges read, none of which ever goes down.</param>
 public sealed record StudyStatsResponse(
     int CurrentStreak,
     int BestStreak,
@@ -59,7 +60,23 @@ public sealed record StudyStatsResponse(
     int CardCount,
     int MasteredCount,
     IReadOnlyList<DayActivityResponse> LastDays,
-    int SecondsPerCard);
+    int SecondsPerCard,
+    MilestonesResponse Milestones);
+
+/// <param name="ReachedLastBox">Quiz answers that moved a card into the last box; a card that falls back and climbs again counts again.</param>
+/// <param name="BestKnownRun">The longest run of quiz answers "I knew" in a row.</param>
+/// <param name="EarlyAnswers">Quiz answers from 5:00 to 6:59, in the learner's current time zone.</param>
+/// <param name="LateAnswers">Quiz answers from 23:00 to 3:59, in the learner's current time zone.</param>
+public sealed record MilestonesResponse(
+    int ReachedLastBox,
+    int BestKnownRun,
+    int EarlyAnswers,
+    int LateAnswers,
+    int DecksCreated,
+    int CardsWritten,
+    int DecksPublished,
+    int LearnersReached,
+    int PublicDecksUsed);
 
 /// <param name="Known">Answers "I knew" among <paramref name="Reviews"/>.</param>
 public sealed record DayActivityResponse(DateOnly Day, int Reviews, int Known);

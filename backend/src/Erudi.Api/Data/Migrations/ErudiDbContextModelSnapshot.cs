@@ -306,6 +306,38 @@ namespace Erudi.Api.Data.Migrations
                     b.ToTable("card_reviews", (string)null);
                 });
 
+            modelBuilder.Entity("Erudi.Api.Study.LearnerMilestones", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("CardsWritten")
+                        .HasColumnType("integer")
+                        .HasColumnName("cards_written");
+
+                    b.Property<int>("DecksCreated")
+                        .HasColumnType("integer")
+                        .HasColumnName("decks_created");
+
+                    b.Property<int>("DecksPublished")
+                        .HasColumnType("integer")
+                        .HasColumnName("decks_published");
+
+                    b.Property<int>("LearnersReached")
+                        .HasColumnType("integer")
+                        .HasColumnName("learners_reached");
+
+                    b.Property<int>("PublicDecksUsed")
+                        .HasColumnType("integer")
+                        .HasColumnName("public_decks_used");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_learner_milestones");
+
+                    b.ToTable("learner_milestones", (string)null);
+                });
+
             modelBuilder.Entity("Erudi.Api.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -456,6 +488,16 @@ namespace Erudi.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_card_reviews_users_user_id");
+                });
+
+            modelBuilder.Entity("Erudi.Api.Study.LearnerMilestones", b =>
+                {
+                    b.HasOne("Erudi.Api.Users.User", null)
+                        .WithOne()
+                        .HasForeignKey("Erudi.Api.Study.LearnerMilestones", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_learner_milestones_users_user_id");
                 });
 
             modelBuilder.Entity("Erudi.Api.Decks.Deck", b =>

@@ -22,6 +22,9 @@ public sealed partial class StudyCalendar(IHttpContextAccessor httpContextAccess
         return DateOnly.FromDateTime(localNow.DateTime);
     }
 
+    /// <summary>The learner's IANA time zone id, checked, for PostgreSQL's AT TIME ZONE.</summary>
+    public string TimeZoneId() => ResolveTimeZone().Id;
+
     private TimeZoneInfo ResolveTimeZone()
     {
         string? requested = httpContextAccessor.HttpContext?.Request.Headers[TimeZoneHeader];

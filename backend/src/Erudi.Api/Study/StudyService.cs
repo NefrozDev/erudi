@@ -114,7 +114,55 @@ public sealed class StudyService(ErudiDbContext db, StudyCalendar calendar, Time
             CardCount: await cards.CountAsync(cancellationToken),
             MasteredCount: await cards.CountAsync(c => c.Box >= LeitnerSchedule.MasteredFromBox, cancellationToken),
             lastDays,
-            await SecondsPerCardAsync(userId, cancellationToken));
+            await SecondsPerCardAsync(userId, cancellationToken),
+            await MilestonesAsync(userId, cancellationToken));
+    }
+
+    private async Task<MilestonesResponse> MilestonesAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var counted = await db.LearnerMilestones.AsNoTracking().SingleOrDefaultAsync(m => m.UserId == userId, cancellationToken)
+            ?? new LearnerMilestones { UserId = userId };
+        var zone = calendar.TimeZoneId();
+
+        // The answers' hours in the learner's current zone: an answer given while travelling
+        // counts at the hour it would be at home now, which is close enough for a badge.
+        var earlyAnswers = await db.Database.SqlQuery<int>(
+            $"""
+            SELECT count(*)::int AS "Value" FROM card_reviews
+            WHERE user_id = {userId} AND extract(hour FROM reviewed_at AT TIME ZONE {zone}) BETWEEN 5 AND 6
+            """).SingleAsync(cancellationToken);
+        var lateAnswers = await db.Database.SqlQuery<int>(
+            $"""
+            SELECT count(*)::int AS "Value" FROM card_reviews
+            WHERE user_id = {userId} AND (extract(hour FROM reviewed_at AT TIME ZONE {zone}) >= 23 OR extract(hour FROM reviewed_at AT TIME ZONE {zone}) < 4)
+            """).SingleAsync(cancellationToken);
+
+        // Gaps and islands: each "I did not know" starts a new group, and the known answers of a
+        // group are one run.
+        var bestKnownRun = await db.Database.SqlQuery<int>(
+            $"""
+            SELECT COALESCE(max(run), 0)::int AS "Value" FROM (
+                SELECT count(*) AS run FROM (
+                    SELECT knew, count(*) FILTER (WHERE NOT knew) OVER (ORDER BY reviewed_at, id) AS misses
+                    FROM card_reviews WHERE user_id = {userId}
+                ) answers
+                WHERE knew
+                GROUP BY misses
+            ) runs
+            """).SingleAsync(cancellationToken);
+
+        return new MilestonesResponse(
+            ReachedLastBox: await db.CardReviews.CountAsync(
+                r => r.UserId == userId && r.ToBox == LeitnerSchedule.LastBox && r.FromBox < LeitnerSchedule.LastBox,
+                cancellationToken),
+            bestKnownRun,
+            earlyAnswers,
+            lateAnswers,
+            counted.DecksCreated,
+            counted.CardsWritten,
+            counted.DecksPublished,
+            counted.LearnersReached,
+            counted.PublicDecksUsed);
     }
 
     /// <returns>A deck's boxes and answers, or <c>null</c> when it is not the learner's deck.</returns>

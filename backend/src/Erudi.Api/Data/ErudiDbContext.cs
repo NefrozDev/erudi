@@ -20,6 +20,8 @@ public sealed class ErudiDbContext(DbContextOptions<ErudiDbContext> options) : D
 
     public DbSet<CardReview> CardReviews => Set<CardReview>();
 
+    public DbSet<LearnerMilestones> LearnerMilestones => Set<LearnerMilestones>();
+
     public DbSet<DeckPublication> DeckPublications => Set<DeckPublication>();
 
     public DbSet<DeckUse> DeckUses => Set<DeckUse>();

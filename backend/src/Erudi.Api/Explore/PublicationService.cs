@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Erudi.Api.Data;
 using Erudi.Api.Explore.Contracts;
+using Erudi.Api.Study;
 using Microsoft.EntityFrameworkCore;
 
 namespace Erudi.Api.Explore;
@@ -52,19 +53,35 @@ public sealed class PublicationService(ErudiDbContext db, TimeProvider clock)
         var description = request.Description?.Trim() ?? "";
         var now = clock.GetUtcNow();
 
-        // An upsert, so two simultaneous first publications cannot both insert. The interpolated
-        // values become SQL parameters, never text pasted into the query.
-        await db.Database.ExecuteSqlAsync(
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        // Inserts first, so the author's milestone counts only a new publication, then updates.
+        // Both statements are atomic: two simultaneous first publications cannot both insert.
+        // The interpolated values become SQL parameters, never text pasted into the query.
+        var published = await db.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO deck_publications (deck_id, title, category, description, published_at, updated_at)
             VALUES ({deckId}, {title}, {category}, {description}, {now}, {now})
-            ON CONFLICT (deck_id) DO UPDATE SET
-                title = EXCLUDED.title,
-                category = EXCLUDED.category,
-                description = EXCLUDED.description,
-                updated_at = EXCLUDED.updated_at
+            ON CONFLICT (deck_id) DO NOTHING
             """,
             cancellationToken);
+
+        if (published == 1)
+        {
+            await db.AddMilestonesAsync(ownerId, new MilestoneIncrements(DecksPublished: 1), cancellationToken);
+        }
+        else
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"""
+                UPDATE deck_publications
+                SET title = {title}, category = {category}, description = {description}, updated_at = {now}
+                WHERE deck_id = {deckId}
+                """,
+                cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
 
         return new Publishing.Published(await Owned(ownerId, deckId).Select(ToResponse).SingleAsync(cancellationToken));
     }

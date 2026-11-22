@@ -130,16 +130,34 @@ public sealed class ExploreService(ErudiDbContext db, StudyCalendar calendar, Ti
         var score = (int)Math.Round(100.0 * known / total, MidpointRounding.AwayFromZero);
         var now = clock.GetUtcNow();
 
-        // One row per learner and deck, so taking the test again never counts twice. GREATEST
-        // keeps the higher score and skips NULL, the score of a learner who only copied the deck.
-        await db.Database.ExecuteSqlAsync(
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        // One row per learner and deck, so taking the test again never counts twice. The insert
+        // tells a first use apart; otherwise GREATEST keeps the higher score and skips NULL, the
+        // score of a learner who only copied the deck.
+        var firstUse = await db.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO deck_uses (deck_id, user_id, first_used_at, best_score)
             VALUES ({deckId}, {userId}, {now}, {score})
-            ON CONFLICT (deck_id, user_id) DO UPDATE SET
-                best_score = GREATEST(deck_uses.best_score, EXCLUDED.best_score)
+            ON CONFLICT (deck_id, user_id) DO NOTHING
             """,
-            cancellationToken);
+            cancellationToken) == 1;
+
+        if (firstUse)
+        {
+            await CountFirstUseAsync(userId, deckId, cancellationToken);
+        }
+        else
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"""
+                UPDATE deck_uses SET best_score = GREATEST(best_score, {score})
+                WHERE deck_id = {deckId} AND user_id = {userId}
+                """,
+                cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
 
         var best = await db.DeckUses
             .Where(u => u.DeckId == deckId && u.UserId == userId)
@@ -191,13 +209,18 @@ public sealed class ExploreService(ErudiDbContext db, StudyCalendar calendar, Ti
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         db.Decks.Add(copy);
         await db.SaveChangesAsync(cancellationToken);
-        await db.Database.ExecuteSqlAsync(
+        var firstUse = await db.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO deck_uses (deck_id, user_id, first_used_at)
             VALUES ({deckId}, {userId}, {now})
             ON CONFLICT (deck_id, user_id) DO NOTHING
             """,
-            cancellationToken);
+            cancellationToken) == 1;
+        if (firstUse)
+        {
+            await CountFirstUseAsync(userId, deckId, cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
 
         var count = sides.Count;
@@ -241,6 +264,22 @@ public sealed class ExploreService(ErudiDbContext db, StudyCalendar calendar, Ti
         // text stays out of it.
         logger.LogWarning("Public deck {DeckId} reported: {Reason}", deckId, reason);
         return true;
+    }
+
+    /// <summary>
+    /// Counts a learner's first use of a deck in both milestones: theirs, and its author's. The
+    /// author trying their own deck counts for nobody, as in the Explorer's use count.
+    /// </summary>
+    private async Task CountFirstUseAsync(Guid userId, Guid deckId, CancellationToken cancellationToken)
+    {
+        var authorId = await db.Decks.Where(d => d.Id == deckId).Select(d => d.OwnerId).SingleAsync(cancellationToken);
+        if (authorId == userId)
+        {
+            return;
+        }
+
+        await db.AddMilestonesAsync(userId, new MilestoneIncrements(PublicDecksUsed: 1), cancellationToken);
+        await db.AddMilestonesAsync(authorId, new MilestoneIncrements(LearnersReached: 1), cancellationToken);
     }
 
     private Task<string?> PublishedTitleAsync(Guid deckId, CancellationToken cancellationToken) =>

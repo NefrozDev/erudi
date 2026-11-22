@@ -58,8 +58,11 @@ public sealed class DeckService(ErudiDbContext db, StudyCalendar calendar, TimeP
 
         var now = clock.GetUtcNow();
         var deck = new Deck { Id = Guid.CreateVersion7(now), OwnerId = ownerId, Name = name.Trim(), CreatedAt = now, UpdatedAt = now };
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         db.Decks.Add(deck);
         await db.SaveChangesAsync(cancellationToken);
+        await db.AddMilestonesAsync(ownerId, new MilestoneIncrements(DecksCreated: 1), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return new DeckCreation.Created(new DeckResponse(deck.Id, deck.Name, CardCount: 0, DueCount: 0, Level: 0, Published: false, MasteredCount: 0));
     }
@@ -121,9 +124,12 @@ public sealed class DeckService(ErudiDbContext db, StudyCalendar calendar, TimeP
             DueOn = calendar.Today(),
             CreatedAt = now,
         };
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         db.Cards.Add(card);
         await db.SaveChangesAsync(cancellationToken);
         await TouchAsync(deckId, now, cancellationToken);
+        await db.AddMilestonesAsync(ownerId, new MilestoneIncrements(CardsWritten: 1), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return new CardCreation.Created(ToResponse(card));
     }
