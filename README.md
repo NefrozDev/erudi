@@ -62,7 +62,7 @@ Mailcow's ports.
    `docker compose exec nginx-mailcow nginx -s reload`.
 5. **Backups**: add the cron line given at the top of `deploy/backup.sh`.
 6. **Check**: open https://erudi.synapseengineering.dev, sign in with a Synapse
-   account, accept the terms, then sign out from Settings: the identity service
+   account, then sign out from Settings: the identity service
    should end the session of every app.
 
 ### Updates

@@ -17,9 +17,6 @@ public sealed class User
 
     public string NormalizedEmail { get; set; } = "";
 
-    /// <summary>When Erudi's own terms were accepted; null until the first screen asks.</summary>
-    public DateTimeOffset? TermsAcceptedAt { get; set; }
-
     public string Locale { get; set; } = UserRules.DefaultLocale;
 
     public DateTimeOffset CreatedAt { get; init; }

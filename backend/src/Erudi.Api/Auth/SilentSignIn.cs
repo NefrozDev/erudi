@@ -14,7 +14,8 @@ public sealed class SilentSignIn(IHostEnvironment environment)
 
     /// <summary>
     /// Set once a silent attempt found no Synapse session, so the next arrivals skip the
-    /// identity service for a while. A sign-in cookie, within the 15 minutes the terms allow.
+    /// identity service for a while. A sign-in cookie, within the 15 minutes the Synapse
+    /// terms state.
     /// </summary>
     public const string CookieName = "erudi_sign_in";
 

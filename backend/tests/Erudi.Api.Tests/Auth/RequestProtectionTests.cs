@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using Erudi.Api.Decks.Contracts;
 using Erudi.Api.Tests.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -20,33 +22,38 @@ public sealed class RequestProtectionTests(ErudiApiFactory factory) : IClassFixt
     {
         var session = await factory.SignInDirectlyAsync(TestAccounts.NewIdentity());
         using var client = factory.CreateClientWithoutCookies();
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/account/terms").WithSession(session.Token);
+        using var request = NewDeck(session.Token);
         request.Headers.Add(header, value);
 
         using var response = await client.SendAsync(request, Cancellation);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        Assert.Null(await factory.QueryAsync(db => db.Users
-            .Where(u => u.Id == session.User.Id)
-            .Select(u => u.TermsAcceptedAt)
-            .SingleAsync(Cancellation)));
+        Assert.Equal(0, await factory.QueryAsync(db => db.Decks.CountAsync(d => d.OwnerId == session.User.Id, Cancellation)));
     }
 
     [Theory]
     [InlineData("Origin", "http://localhost:4200")]
-    [InlineData("Referer", "http://localhost:4200/accept-terms")]
+    [InlineData("Referer", "http://localhost:4200/decks/new")]
     public async Task StateChangingRequestFromTheApp_IsAccepted(string header, string value)
     {
         var session = await factory.SignInDirectlyAsync(TestAccounts.NewIdentity());
         using var client = factory.CreateClientWithoutCookies();
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/account/terms").WithSession(session.Token);
+        using var request = NewDeck(session.Token);
         request.Headers.Add(header, value);
 
         using var response = await client.SendAsync(request, Cancellation);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(1, await factory.QueryAsync(db => db.Decks.CountAsync(d => d.OwnerId == session.User.Id, Cancellation)));
     }
+
+    /// <summary>A state-changing request: creating a deck.</summary>
+    private static HttpRequestMessage NewDeck(string sessionToken) =>
+        new HttpRequestMessage(HttpMethod.Post, "/api/decks")
+        {
+            Content = JsonContent.Create(new DeckRequest { Name = "Anglais" }),
+        }.WithSession(sessionToken);
 
     [Fact]
     public async Task ReadingFromAnotherSite_IsNotBlockedByTheOriginCheck()

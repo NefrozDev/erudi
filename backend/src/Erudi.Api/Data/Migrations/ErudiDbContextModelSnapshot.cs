@@ -372,10 +372,6 @@ namespace Erudi.Api.Data.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("normalized_username");
 
-                    b.Property<DateTimeOffset?>("TermsAcceptedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("terms_accepted_at");
-
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(30)

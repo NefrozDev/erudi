@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Erudi.Api.Auth.Contracts;
+using Erudi.Api.Decks.Contracts;
 using Erudi.Api.Tests.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
@@ -82,7 +83,7 @@ public sealed class SignInTests(ErudiApiFactory factory) : IClassFixture<ErudiAp
         Assert.Contains("code_verifier=", exchange, StringComparison.Ordinal);
 
         var session = await factory.ClientWithSession(token).GetFromJsonAsync<AuthUserResponse>("/api/auth/session", Cancellation);
-        Assert.Equal(new AuthUserResponse(subject, username, $"{username}@example.test", TermsAccepted: false), session);
+        Assert.Equal(new AuthUserResponse(subject, username, $"{username}@example.test"), session);
         Assert.Equal("sid-1", await factory.QueryAsync(db => db.Sessions
             .Where(s => s.UserId == subject)
             .Select(s => s.OidcSid)
@@ -96,8 +97,9 @@ public sealed class SignInTests(ErudiApiFactory factory) : IClassFixture<ErudiAp
         using (var first = Browser())
         {
             using var signedIn = await SignInAsync(first, Identity(subject, $"old_{subject.ToString("N")[..8]}"));
-            using var accepted = await factory.ClientWithSession(signedIn.SessionToken()!).PostAsync("/api/account/terms", null, Cancellation);
-            Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+            using var created = await factory.ClientWithSession(signedIn.SessionToken()!)
+                .PostAsJsonAsync("/api/decks", new DeckRequest { Name = "Anglais" }, Cancellation);
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         }
 
         using var second = Browser();
@@ -107,7 +109,7 @@ public sealed class SignInTests(ErudiApiFactory factory) : IClassFixture<ErudiAp
         var session = await factory.ClientWithSession(callback.SessionToken()!)
             .GetFromJsonAsync<AuthUserResponse>("/api/auth/session", Cancellation);
         Assert.Equal(renamed, session!.Username);
-        Assert.True(session.TermsAccepted);
+        Assert.Equal(1, await factory.QueryAsync(db => db.Decks.CountAsync(d => d.OwnerId == subject, Cancellation)));
         Assert.Equal(1, await factory.QueryAsync(db => db.Users.CountAsync(u => u.Id == subject, Cancellation)));
     }
 
@@ -256,23 +258,18 @@ public sealed class SignInTests(ErudiApiFactory factory) : IClassFixture<ErudiAp
     }
 
     [Fact]
-    public async Task AcceptTerms_IsRecordedOnce_AndNeedsASession()
+    public async Task ErudiHasNoTermsOfItsOwn_TheSynapseAccountsCoverIt()
     {
-        using var anonymous = factory.CreateClientWithoutCookies();
-        using var refused = await anonymous.PostAsync("/api/account/terms", null, Cancellation);
-        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
-
         var session = await factory.SignInDirectlyAsync(TestAccounts.NewIdentity());
         using var client = factory.ClientWithSession(session.Token);
-        using var first = await client.PostAsync("/api/account/terms", null, Cancellation);
-        var firstDate = await factory.QueryAsync(db => db.Users.Where(u => u.Id == session.User.Id).Select(u => u.TermsAcceptedAt).SingleAsync(Cancellation));
-        factory.Clock.Advance(TimeSpan.FromDays(1));
-        using var second = await client.PostAsync("/api/account/terms", null, Cancellation);
 
-        Assert.True((await first.Content.ReadFromJsonAsync<AuthUserResponse>(Cancellation))!.TermsAccepted);
-        Assert.NotNull(firstDate);
-        Assert.Equal(firstDate, await factory.QueryAsync(db => db.Users.Where(u => u.Id == session.User.Id).Select(u => u.TermsAcceptedAt).SingleAsync(Cancellation)));
-        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        using var terms = await client.PostAsync("/api/account/terms", null, Cancellation);
+        using var current = await client.GetAsync("/api/auth/session", Cancellation);
+
+        Assert.Equal(HttpStatusCode.NotFound, terms.StatusCode);
+        // The session names the learner and nothing about terms.
+        var fields = (await current.Content.ReadFromJsonAsync<Dictionary<string, object>>(Cancellation))!.Keys;
+        Assert.Equal(["email", "id", "username"], fields.Order());
     }
 
     private async Task<HttpStatusCode> SessionStatusAsync(string token)

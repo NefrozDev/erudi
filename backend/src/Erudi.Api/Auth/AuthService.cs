@@ -10,7 +10,8 @@ public sealed record IssuedSession(string Token, DateTimeOffset ExpiresAt, User 
 /// <summary>
 /// Erudi's own sessions, behind the HttpOnly cookie, opened once the Synapse identity
 /// service has signed someone in. The account lives there; Erudi keeps the username and the
-/// e-mail as copies refreshed at each sign-in, and the language and its terms as its own.
+/// e-mail as copies refreshed at each sign-in, and the language as its own. The account's terms,
+/// accepted at sign-up, cover Erudi.
 /// </summary>
 public sealed class AuthService(
     ErudiDbContext db,
@@ -33,8 +34,6 @@ public sealed class AuthService(
             {
                 Id = claims.Subject,
                 Locale = UserRules.LocaleOf(claims.Locale),
-                // Erudi's own terms are accepted on its first screen.
-                TermsAcceptedAt = null,
                 CreatedAt = now,
             };
             db.Users.Add(user);
@@ -116,18 +115,4 @@ public sealed class AuthService(
     /// </summary>
     public Task DeleteAccountAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users.Where(u => u.Id == userId).ExecuteDeleteAsync(cancellationToken);
-
-    /// <summary>Erudi's own terms, once: accepting again keeps the first date.</summary>
-    public async Task<User?> AcceptTermsAsync(Guid userId, CancellationToken cancellationToken)
-    {
-        var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId, cancellationToken);
-        if (user is null)
-        {
-            return null;
-        }
-
-        user.TermsAcceptedAt ??= clock.GetUtcNow();
-        await db.SaveChangesAsync(cancellationToken);
-        return user;
-    }
 }
