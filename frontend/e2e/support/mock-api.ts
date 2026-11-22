@@ -167,6 +167,17 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
               masteredCount: 0,
               lastDays,
               secondsPerCard: 10,
+              milestones: {
+                reachedLastBox: 0,
+                bestKnownRun: 0,
+                earlyAnswers: 0,
+                lateAnswers: 0,
+                decksCreated: 0,
+                cardsWritten: 0,
+                decksPublished: 0,
+                learnersReached: 0,
+                publicDecksUsed: 0,
+              },
             }
           : {
               currentStreak: 3,
@@ -179,6 +190,17 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
               masteredCount: 2,
               lastDays,
               secondsPerCard: 9,
+              milestones: {
+                reachedLastBox: 3,
+                bestKnownRun: 14,
+                earlyAnswers: 0,
+                lateAnswers: 2,
+                decksCreated: 2,
+                cardsWritten: 48,
+                decksPublished: 1,
+                learnersReached: 12,
+                publicDecksUsed: 3,
+              },
             },
       );
     }
@@ -195,9 +217,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
       });
     }
     if (pathname === '/api/study/quiz' || pathname === '/api/study/practice') {
-      return json(
-        options.noDecks ? [] : studied().map((c) => ({ ...c, deckName: decks[0].name })),
-      );
+      return json(options.noDecks ? [] : studied().map((c) => ({ ...c, deckName: decks[0].name })));
     }
     if (pathname === '/api/study/answers') {
       // As the API does: one box up when known, back to box 1 otherwise.

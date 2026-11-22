@@ -228,6 +228,12 @@
   min-height: 24px;
 }
 
+.progress__badge-group {
+  margin: 20px 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .progress__badges {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

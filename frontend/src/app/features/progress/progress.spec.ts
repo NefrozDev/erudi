@@ -27,6 +27,17 @@ describe('Progress', () => {
     masteredCount: 18,
     lastDays: lastDays({ 11: [2, 1], 12: [8, 6], 13: [4, 4] }),
     secondsPerCard: 9,
+    milestones: {
+      reachedLastBox: 7,
+      bestKnownRun: 12,
+      earlyAnswers: 0,
+      lateAnswers: 3,
+      decksCreated: 2,
+      cardsWritten: 64,
+      decksPublished: 1,
+      learnersReached: 4,
+      publicDecksUsed: 5,
+    },
     ...overrides,
   });
   let fixture: ComponentFixture<Progress>;
@@ -245,41 +256,111 @@ describe('Progress', () => {
   });
 
   describe('badges', () => {
-    function badges(host: HTMLElement): string[][] {
-      return [...host.querySelectorAll('.badge')].map((badge) => [
+    /** Each badge as [title, status, earned], with French number spaces made plain. */
+    function badges(within: Element): string[][] {
+      return [...within.querySelectorAll('.badge')].map((badge) => [
         textOf(badge, '.badge__title'),
-        textOf(badge, '.badge__status'),
+        textOf(badge, '.badge__status').replace(/\s/g, ' '),
         badge.classList.contains('badge--earned') ? 'earned' : '',
       ]);
     }
 
-    it('should show the badges earned and how far the others are', async () => {
+    function group(host: HTMLElement, id: string): Element {
+      const list = host.querySelector(`ul[aria-labelledby="progress-badges-${id}"]`);
+      expect(list).not.toBeNull();
+      return list!;
+    }
+
+    it('should count the badges earned over every group', async () => {
       const host = await render();
 
       expect(textOf(host, '#progress-badges-title')).toBe('Badges');
       expect(textOf(host, '[aria-labelledby="progress-badges-title"] .subtitle')).toBe(
-        '5 sur 8 obtenus',
+        '12 sur 26 obtenus',
       );
-      expect(badges(host)).toEqual([
+      expect(
+        [...host.querySelectorAll('.progress__badge-group')].map((h) => h.textContent?.trim()),
+      ).toEqual(['Réponses', 'Régularité', 'Mémoire', 'Création', 'Explorer']);
+    });
+
+    it('should show the answer and regularity badges, with large numbers formatted', async () => {
+      const host = await render();
+
+      expect(badges(group(host, 'answers'))).toEqual([
         ['Premier pas', 'Obtenu', 'earned'],
+        ['Centurion', 'Obtenu', 'earned'],
+        ['Demi-millier', 'Obtenu', 'earned'],
+        ['Mille bravos', 'Obtenu', 'earned'],
+        ['Machine à savoir', '2 300 / 5 000', ''],
+        ['Sans faute', 'Obtenu', 'earned'],
+        ['Lève-tôt', '0 / 1', ''],
+        ['Oiseau de nuit', 'Obtenu', 'earned'],
+      ]);
+      expect(badges(group(host, 'regularity'))).toEqual([
         ['Sur la lancée', 'Obtenu', 'earned'],
         ['Une semaine pile', '5 / 7', ''],
+        ['Deux semaines', '5 / 14', ''],
         ['Inarrêtable', '5 / 30', ''],
-        ['Centurion', 'Obtenu', 'earned'],
-        ['Mille bravos', 'Obtenu', 'earned'],
+        ['Légende', '5 / 100', ''],
         ['Habitué', 'Obtenu', 'earned'],
+        ['Assidu', '12 / 25', ''],
         ['Fidèle', '12 / 50', ''],
+        ['Centenaire', '12 / 100', ''],
       ]);
+    });
+
+    it('should show the memory, creation and Explorer badges from the milestones', async () => {
+      const host = await render();
+
+      expect(badges(group(host, 'memory'))).toEqual([
+        ['Gravé en mémoire', 'Obtenu', 'earned'],
+        ['Palais de mémoire', '7 / 50', ''],
+        ["Mémoire d'éléphant", '7 / 250', ''],
+      ]);
+      expect(badges(group(host, 'creation'))).toEqual([
+        ['Bâtisseur', 'Obtenu', 'earned'],
+        ['Plume infatigable', '64 / 100', ''],
+      ]);
+      expect(badges(group(host, 'explorer'))).toEqual([
+        ['Auteur', 'Obtenu', 'earned'],
+        ['Inspirant', '4 / 10', ''],
+        ['Référence', '4 / 100', ''],
+        ['Explorateur', 'Obtenu', 'earned'],
+      ]);
+      expect(textOf(group(host, 'explorer'), '.badge__text')).toBe(
+        "Publier un paquet dans l'Explorer",
+      );
     });
 
     it('should show none earned for a new learner', async () => {
       stats.mockReturnValue(
-        of(figures({ totalReviews: 0, bestStreak: 0, currentStreak: 0, studyDays: 0 })),
+        of(
+          figures({
+            totalReviews: 0,
+            bestStreak: 0,
+            currentStreak: 0,
+            studyDays: 0,
+            milestones: {
+              reachedLastBox: 0,
+              bestKnownRun: 0,
+              earlyAnswers: 0,
+              lateAnswers: 0,
+              decksCreated: 0,
+              cardsWritten: 0,
+              decksPublished: 0,
+              learnersReached: 0,
+              publicDecksUsed: 0,
+            },
+          }),
+        ),
       );
 
       const host = await render();
 
       expect(host.querySelectorAll('.badge--earned')).toHaveLength(0);
+      expect(textOf(host, '[aria-labelledby="progress-badges-title"] .subtitle')).toBe(
+        '0 sur 26 obtenus',
+      );
       expect(badges(host)[0]).toEqual(['Premier pas', '0 / 1', '']);
     });
   });

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DayActivity, StudyApi, StudyStats } from '../../core/study/study-api';
 import { countKey } from '../../shared/i18n/count-key';
-import { Badge, badgesOf } from './badges';
+import { BADGE_GROUPS, Badge, badgesOf } from './badges';
 
 interface BoxRow {
   number: number;
@@ -81,6 +81,12 @@ export class Progress {
   protected readonly weekKey = computed(() => countKey('progress.activity.week', this.weekTotal()));
   protected readonly badges = computed<Badge[]>(() =>
     this.stats.hasValue() ? badgesOf(this.stats.value()) : [],
+  );
+  protected readonly badgeGroups = computed(() =>
+    BADGE_GROUPS.map((group) => ({
+      group,
+      badges: this.badges().filter((badge) => badge.group === group),
+    })),
   );
   protected readonly earnedCount = computed(() => this.badges().filter((b) => b.earned).length);
   protected readonly numberFormat = computed(

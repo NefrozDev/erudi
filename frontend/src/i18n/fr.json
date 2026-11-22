@@ -348,6 +348,85 @@
       "days50": {
         "title": "Fidèle",
         "text": "Réviser pendant 50 jours"
+      },
+      "groups": {
+        "answers": "Réponses",
+        "regularity": "Régularité",
+        "memory": "Mémoire",
+        "creation": "Création",
+        "explorer": "Explorer"
+      },
+      "answers500": {
+        "title": "Demi-millier",
+        "text": "Donner 500 réponses en révision"
+      },
+      "answers5000": {
+        "title": "Machine à savoir",
+        "text": "Donner 5 000 réponses en révision"
+      },
+      "perfectRun": {
+        "title": "Sans faute",
+        "text": "Répondre juste 10 fois de suite en révision"
+      },
+      "earlyBird": {
+        "title": "Lève-tôt",
+        "text": "Réviser entre 5 h et 7 h du matin"
+      },
+      "nightOwl": {
+        "title": "Oiseau de nuit",
+        "text": "Réviser entre 23 h et 4 h"
+      },
+      "streak14": {
+        "title": "Deux semaines",
+        "text": "Réviser 14 jours d'affilée"
+      },
+      "streak100": {
+        "title": "Légende",
+        "text": "Réviser 100 jours d'affilée"
+      },
+      "days25": {
+        "title": "Assidu",
+        "text": "Réviser pendant 25 jours"
+      },
+      "days100": {
+        "title": "Centenaire",
+        "text": "Réviser pendant 100 jours"
+      },
+      "lastBox1": {
+        "title": "Gravé en mémoire",
+        "text": "Faire monter une carte dans la boîte 5"
+      },
+      "lastBox50": {
+        "title": "Palais de mémoire",
+        "text": "Faire monter 50 cartes dans la boîte 5"
+      },
+      "lastBox250": {
+        "title": "Mémoire d'éléphant",
+        "text": "Faire monter 250 cartes dans la boîte 5"
+      },
+      "firstDeck": {
+        "title": "Bâtisseur",
+        "text": "Créer ton premier paquet"
+      },
+      "cards100": {
+        "title": "Plume infatigable",
+        "text": "Écrire 100 cartes"
+      },
+      "firstPublication": {
+        "title": "Auteur",
+        "text": "Publier un paquet dans l'Explorer"
+      },
+      "reached10": {
+        "title": "Inspirant",
+        "text": "Tes paquets publics servent à 10 personnes"
+      },
+      "reached100": {
+        "title": "Référence",
+        "text": "Tes paquets publics servent à 100 personnes"
+      },
+      "explorer5": {
+        "title": "Explorateur",
+        "text": "Tester ou copier 5 paquets publics"
       }
     },
     "subtitle": {
@@ -541,7 +620,7 @@
       "kept": {
         "identity": "Ton pseudo et ton adresse e-mail, repris de ton compte Synapse à chaque connexion, ainsi que ta langue.",
         "password": "Aucun mot de passe : il est conservé uniquement par ton compte Synapse.",
-        "content": "Tes paquets, tes cartes, tes réponses et leurs dates (nécessaires pour planifier les révisions), tes publications, tes scores aux tests, tes signalements et la date d'acceptation de ces conditions.",
+        "content": "Tes paquets, tes cartes, tes réponses et leurs dates (nécessaires pour planifier les révisions), tes publications, tes scores aux tests, tes signalements et la date d'acceptation de ces conditions. Pour tes badges, Erudi compte aussi les paquets et les cartes que tu crées, tes publications, les paquets publics que tu utilises et le nombre de personnes qui utilisent les tiens : ces nombres restent quand tu supprimes un paquet ou une carte, et partent avec ton compte.",
         "ip": "Ton adresse IP, uniquement le temps de limiter les abus (par exemple un trop grand nombre de tentatives de connexion). Elle n'est pas associée à ton compte."
       },
       "timeZone": "Ton appareil transmet aussi son fuseau horaire à chaque échange, afin que les révisions suivent ta journée. Il n'est pas conservé.",

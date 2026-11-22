@@ -46,6 +46,27 @@ export interface StudyStats {
   /** The last 14 days, oldest first, today last. */
   lastDays: DayActivity[];
   secondsPerCard: number;
+  milestones: Milestones;
+}
+
+/** The figures behind the badges. None of them ever goes down, so a badge once earned stays. */
+export interface Milestones {
+  /** Quiz answers that moved a card into box 5; a card that climbs back counts again. */
+  reachedLastBox: number;
+  /** The longest run of quiz answers "I knew" in a row. */
+  bestKnownRun: number;
+  /** Quiz answers from 5:00 to 6:59, device time. */
+  earlyAnswers: number;
+  /** Quiz answers from 23:00 to 3:59, device time. */
+  lateAnswers: number;
+  /** Decks the learner created; copies do not count. */
+  decksCreated: number;
+  cardsWritten: number;
+  decksPublished: number;
+  /** Other learners who tested or copied one of the learner's public decks. */
+  learnersReached: number;
+  /** Other authors' public decks the learner tested or copied. */
+  publicDecksUsed: number;
 }
 
 export interface DeckStats {

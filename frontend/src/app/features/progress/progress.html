@@ -148,36 +148,45 @@
       <p class="subtitle">
         {{ 'progress.badges.count' | transloco: { earned: earnedCount(), total: badges().length } }}
       </p>
-      <ul class="progress__badges">
-        @for (badge of badges(); track badge.id) {
-          <li class="badge" [class.badge--earned]="badge.earned">
-            <svg class="badge__medal" viewBox="0 0 24 24" aria-hidden="true">
-              <path class="badge__ribbon" d="M8 2h3l1 6-3 1zM16 2h-3l-1 6 3 1z" />
-              <circle class="badge__disc" cx="12" cy="15" r="6.5" />
-              <path
-                class="badge__star"
-                d="M12 11.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"
-              />
-            </svg>
-            <span class="badge__title">{{
-              'progress.badges.' + badge.id + '.title' | transloco
-            }}</span>
-            <span class="badge__text">{{
-              'progress.badges.' + badge.id + '.text' | transloco
-            }}</span>
-            <span class="badge__status">
-              @if (badge.earned) {
-                {{ 'progress.badges.earned' | transloco }}
-              } @else {
-                {{
-                  'progress.badges.progress'
-                    | transloco: { current: badge.current, goal: badge.goal }
-                }}
-              }
-            </span>
-          </li>
-        }
-      </ul>
+      @for (group of badgeGroups(); track group.group) {
+        <h3 class="progress__badge-group" [id]="'progress-badges-' + group.group">
+          {{ 'progress.badges.groups.' + group.group | transloco }}
+        </h3>
+        <ul class="progress__badges" [attr.aria-labelledby]="'progress-badges-' + group.group">
+          @for (badge of group.badges; track badge.id) {
+            <li class="badge" [class.badge--earned]="badge.earned">
+              <svg class="badge__medal" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="badge__ribbon" d="M8 2h3l1 6-3 1zM16 2h-3l-1 6 3 1z" />
+                <circle class="badge__disc" cx="12" cy="15" r="6.5" />
+                <path
+                  class="badge__star"
+                  d="M12 11.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"
+                />
+              </svg>
+              <span class="badge__title">{{
+                'progress.badges.' + badge.id + '.title' | transloco
+              }}</span>
+              <span class="badge__text">{{
+                'progress.badges.' + badge.id + '.text' | transloco
+              }}</span>
+              <span class="badge__status">
+                @if (badge.earned) {
+                  {{ 'progress.badges.earned' | transloco }}
+                } @else {
+                  {{
+                    'progress.badges.progress'
+                      | transloco
+                        : {
+                            current: numberFormat().format(badge.current),
+                            goal: numberFormat().format(badge.goal),
+                          }
+                  }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      }
     </section>
   }
 </main>
