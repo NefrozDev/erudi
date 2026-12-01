@@ -39,8 +39,8 @@ Mailcow's ports.
    packages of a private repository are private: make them public in their GitHub
    settings, or run `docker login ghcr.io` on the VPS with a token limited to
    `read:packages`.
-2. **DNS** (Cloudflare): an `A` record `erudi` to the VPS address, DNS only (grey
-   cloud), like `plano`.
+2. **DNS** (Cloudflare): an `A` record `erudi` to the VPS address, Proxied
+   (orange cloud), like `plano`.
 3. **VPS**, as root:
 
    ```sh
@@ -54,10 +54,10 @@ Mailcow's ports.
    docker compose -f compose.prod.yaml up -d --wait
    ```
 
-4. **Mailcow**, as for Plano: add `erudi.synapseengineering.dev` to `ADDITIONAL_SAN`
-   in `mailcow.conf`, apply it as Mailcow documents (`docker compose up -d` in its
-   folder) and wait for the certificate (`docker compose logs acme-mailcow`). Then
-   copy `deploy/mailcow-erudi.conf` to `data/conf/nginx/erudi.conf`, run
+4. **Mailcow**, as for Plano: with the shared `data/conf/nginx/cloudflare/` files
+   in place (Plano's README; no `ADDITIONAL_SAN` entry, the vhost uses the
+   Cloudflare Origin CA certificate), copy `deploy/mailcow-erudi.conf` to
+   `data/conf/nginx/erudi.conf`, run
    `docker compose exec nginx-mailcow nginx -t` and, if it passes,
    `docker compose exec nginx-mailcow nginx -s reload`.
 5. **Backups**: add the cron line given at the top of `deploy/backup.sh`.
