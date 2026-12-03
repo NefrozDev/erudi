@@ -85,3 +85,15 @@ public sealed class ReportRequest
     [StringLength(ExploreRules.ReportDetailsMaxLength)]
     public string? Details { get; init; }
 }
+
+/// <summary>A correction waiting for the deck's author: the card as it is, and as suggested.</summary>
+/// <param name="Author">The username of the learner who suggested it.</param>
+public sealed record SuggestionResponse(
+    Guid Id,
+    Guid CardId,
+    string CurrentFront,
+    string CurrentBack,
+    string Front,
+    string Back,
+    string Author,
+    DateTimeOffset SuggestedAt);

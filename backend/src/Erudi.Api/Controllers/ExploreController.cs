@@ -13,7 +13,7 @@ namespace Erudi.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/explore")]
-public sealed class ExploreController(ExploreService explore) : ControllerBase
+public sealed class ExploreController(ExploreService explore, SuggestionService suggestions) : ControllerBase
 {
     /// <summary>The 50 most used public decks, matching <paramref name="search"/> and <paramref name="category"/> when given.</summary>
     [HttpGet]
@@ -75,4 +75,32 @@ public sealed class ExploreController(ExploreService explore) : ControllerBase
         await explore.ReportAsync(User.GetUserId(), deckId, request.Reason!.Value, request.Details, cancellationToken)
             ? NoContent()
             : NotFound();
+
+    /// <summary>Suggests a correction of one of the deck's cards to its author.</summary>
+    [HttpPost("{deckId:guid}/cards/{cardId:guid}/suggestions")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Suggest(Guid deckId, Guid cardId, CardRequest request, CancellationToken cancellationToken) =>
+        await suggestions.SuggestAsync(User.GetUserId(), deckId, cardId, request, cancellationToken) switch
+        {
+            SuggestionOutcome.Saved => NoContent(),
+            SuggestionOutcome.NotFound => NotFound(),
+            SuggestionOutcome.Unchanged => Unchanged(),
+            SuggestionOutcome.OwnDeck => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Own deck",
+                detail: "The author edits their own cards directly."),
+            _ => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Suggestion limit reached",
+                detail: $"A learner has at most {ExploreRules.MaxPendingSuggestionsPerLearner} suggestions waiting."),
+        };
+
+    private ActionResult Unchanged()
+    {
+        ModelState.AddModelError("front", "The suggestion changes nothing.");
+        return ValidationProblem(ModelState);
+    }
 }

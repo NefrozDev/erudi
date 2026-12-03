@@ -48,3 +48,17 @@ internal sealed class DeckReportConfiguration : IEntityTypeConfiguration<DeckRep
         builder.HasIndex(r => new { r.DeckId, r.ReporterId }).IsUnique();
     }
 }
+
+internal sealed class CardSuggestionConfiguration : IEntityTypeConfiguration<CardSuggestion>
+{
+    public void Configure(EntityTypeBuilder<CardSuggestion> builder)
+    {
+        builder.Property(s => s.Id).ValueGeneratedNever();
+        builder.Property(s => s.Front).HasMaxLength(DeckRules.CardSideMaxLength);
+        builder.Property(s => s.Back).HasMaxLength(DeckRules.CardSideMaxLength);
+        builder.HasOne(s => s.Card).WithMany().HasForeignKey(s => s.CardId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>().WithMany().HasForeignKey(s => s.AuthorId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(s => new { s.CardId, s.AuthorId }).IsUnique();
+        builder.HasIndex(s => s.AuthorId);
+    }
+}

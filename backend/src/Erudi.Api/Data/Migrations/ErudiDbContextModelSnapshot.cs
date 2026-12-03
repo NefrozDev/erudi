@@ -149,6 +149,49 @@ namespace Erudi.Api.Data.Migrations
                     b.ToTable("decks", (string)null);
                 });
 
+            modelBuilder.Entity("Erudi.Api.Explore.CardSuggestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Back")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("back");
+
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("card_id");
+
+                    b.Property<string>("Front")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("front");
+
+                    b.Property<DateTimeOffset>("SuggestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("suggested_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_card_suggestions");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_card_suggestions_author_id");
+
+                    b.HasIndex("CardId", "AuthorId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_card_suggestions_card_id_author_id");
+
+                    b.ToTable("card_suggestions", (string)null);
+                });
+
             modelBuilder.Entity("Erudi.Api.Explore.DeckPublication", b =>
                 {
                     b.Property<Guid>("DeckId")
@@ -422,6 +465,25 @@ namespace Erudi.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_decks_users_owner_id");
+                });
+
+            modelBuilder.Entity("Erudi.Api.Explore.CardSuggestion", b =>
+                {
+                    b.HasOne("Erudi.Api.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_suggestions_users_author_id");
+
+                    b.HasOne("Erudi.Api.Decks.Card", "Card")
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_suggestions_cards_card_id");
+
+                    b.Navigation("Card");
                 });
 
             modelBuilder.Entity("Erudi.Api.Explore.DeckPublication", b =>

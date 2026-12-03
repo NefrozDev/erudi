@@ -28,6 +28,8 @@ public sealed class ErudiDbContext(DbContextOptions<ErudiDbContext> options) : D
 
     public DbSet<DeckReport> DeckReports => Set<DeckReport>();
 
+    public DbSet<CardSuggestion> CardSuggestions => Set<CardSuggestion>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ErudiDbContext).Assembly);
 }

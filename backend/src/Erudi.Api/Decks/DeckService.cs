@@ -190,7 +190,8 @@ public sealed class DeckService(ErudiDbContext db, StudyCalendar calendar, TimeP
                 d.Cards.Count(c => c.DueOn <= today),
                 d.Cards.Average(c => (double?)c.Box),
                 d.Publication != null,
-                d.Cards.Count(c => c.Box >= LeitnerSchedule.MasteredFromBox)));
+                d.Cards.Count(c => c.Box >= LeitnerSchedule.MasteredFromBox),
+                db.CardSuggestions.Count(s => s.Card.DeckId == d.Id)));
     }
 
     private static DeckResponse ToResponse(DeckRow row) => new(
@@ -200,9 +201,10 @@ public sealed class DeckService(ErudiDbContext db, StudyCalendar calendar, TimeP
         row.DueCount,
         row.AverageBox is { } average ? (int)Math.Round(average, MidpointRounding.AwayFromZero) : 0,
         row.Published,
-        row.MasteredCount);
+        row.MasteredCount,
+        row.SuggestionCount);
 
     private static CardResponse ToResponse(Card card) => new(card.Id, card.DeckId, card.Front, card.Back, card.Box);
 
-    private sealed record DeckRow(Guid Id, string Name, int CardCount, int DueCount, double? AverageBox, bool Published, int MasteredCount);
+    private sealed record DeckRow(Guid Id, string Name, int CardCount, int DueCount, double? AverageBox, bool Published, int MasteredCount, int SuggestionCount);
 }

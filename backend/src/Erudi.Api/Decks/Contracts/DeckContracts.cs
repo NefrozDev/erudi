@@ -23,7 +23,8 @@ public sealed class CardRequest
 /// <param name="Level">The average box, rounded: 0 for an empty deck, otherwise 1 to 5.</param>
 /// <param name="Published">Shared in the Explorer.</param>
 /// <param name="MasteredCount">Cards in the last boxes (<see cref="Study.LeitnerSchedule.MasteredFromBox"/>).</param>
-public sealed record DeckResponse(Guid Id, string Name, int CardCount, int DueCount, int Level, bool Published, int MasteredCount);
+/// <param name="SuggestionCount">Corrections of its cards suggested by other learners, waiting for the owner.</param>
+public sealed record DeckResponse(Guid Id, string Name, int CardCount, int DueCount, int Level, bool Published, int MasteredCount, int SuggestionCount = 0);
 
 public sealed record CardSummaryResponse(Guid Id, string Front, int Box);
 

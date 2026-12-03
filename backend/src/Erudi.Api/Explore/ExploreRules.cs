@@ -17,6 +17,9 @@ public static class ExploreRules
     /// <summary>The most used decks only: the search narrows the list down.</summary>
     public const int SearchResults = 50;
 
+    /// <summary>Suggestions a learner can have waiting for authors, against scripts.</summary>
+    public const int MaxPendingSuggestionsPerLearner = 100;
+
     /// <summary>Cards in a test of a public deck, picked at random.</summary>
     public const int TestSize = 20;
 }
