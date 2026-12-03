@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Navigation, Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { buttonNamed, linkNamed, query, settle, textOf } from '../../../../testing/dom';
 import { CardSummary, Deck, DecksApi } from '../../../core/decks/decks-api';
@@ -63,6 +63,27 @@ describe('DeckPage', () => {
   function cardLinks(host: HTMLElement): HTMLAnchorElement[] {
     return [...host.querySelectorAll<HTMLAnchorElement>('.card-row')];
   }
+
+  it('should let Plic say the deck was added, right after a copy from the Explorer only', async () => {
+    vi.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({
+      extras: { state: { copied: true } },
+    } as unknown as Navigation);
+
+    const host = await render();
+
+    const status = host.querySelector('.deck-page__copied');
+    expect(status?.getAttribute('role')).toBe('status');
+    expect(textOf(host, '.deck-page__copied p').replace(/\s+/g, ' ')).toBe(
+      "Paquet ajouté ! Il est maintenant dans tes paquets, toutes ses cartes en boîte 1, prêtes à réviser aujourd'hui.",
+    );
+    expect(status?.querySelector('app-plic')?.getAttribute('data-mood')).toBe('proud');
+  });
+
+  it('should not congratulate on a visit from a link or a reload', async () => {
+    const host = await render();
+
+    expect(host.querySelector('.deck-page__copied')).toBeNull();
+  });
 
   it('should load the deck and its cards once', async () => {
     await render();

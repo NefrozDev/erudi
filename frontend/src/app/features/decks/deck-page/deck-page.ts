@@ -61,6 +61,9 @@ export class DeckPage {
     stream: ({ params }) => this.studyApi.deckStats(params),
   });
 
+  /** Arrived from a copy in the Explorer (navigation state), not from a link or a reload. */
+  protected readonly justCopied =
+    this.router.currentNavigation()?.extras.state?.['copied'] === true;
   protected readonly directions: readonly CardDirection[] = ['front', 'back', 'mixed'];
   protected readonly sizes = SESSION_SIZES;
   /** For both study links; the front, the default, stays out of the address. */

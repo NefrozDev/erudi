@@ -57,7 +57,10 @@ export class PublicDeckPage {
   protected readonly copying = signal(false);
   protected readonly copyError = signal<string | null>(null);
 
-  /** Copies the deck, then opens the copy: it is the learner's own deck from now on. */
+  /**
+   * Copies the deck, then opens the copy, where Plic says it worked: it is the learner's own
+   * deck from now on.
+   */
   protected async copy(): Promise<void> {
     if (this.copying()) {
       return;
@@ -80,6 +83,6 @@ export class PublicDeckPage {
       return;
     }
 
-    await this.router.navigate(['/decks', copyId]);
+    await this.router.navigate(['/decks', copyId], { state: { copied: true } });
   }
 }

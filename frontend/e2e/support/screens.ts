@@ -117,6 +117,14 @@ export const screens: Screen[] = [
   },
   { name: 'public deck', url: '/explore/p1' },
   { name: 'public deck not found', url: '/explore/nope' },
+  {
+    name: 'deck, just copied from the Explorer',
+    url: '/explore/p1',
+    act: async (page) => {
+      await page.getByRole('button', { name: 'Ajouter à mes paquets' }).click();
+      await expect(page.getByText('Paquet ajouté !')).toBeVisible();
+    },
+  },
   { name: 'public test', url: '/explore/p1/test' },
   { name: 'report', url: '/explore/p1/report' },
   {

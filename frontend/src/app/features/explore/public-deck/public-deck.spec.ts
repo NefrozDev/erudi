@@ -188,7 +188,7 @@ describe('PublicDeckPage', () => {
     await settle(fixture);
 
     expect(api.copy).toHaveBeenCalledExactlyOnceWith('d1');
-    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/decks', 'd9']);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/decks', 'd9'], { state: { copied: true } });
   });
 
   it.each([

@@ -113,6 +113,8 @@
   },
   "decks": {
     "back": "Paquets",
+    "copiedTitle": "Paquet ajouté !",
+    "copiedText": "Il est maintenant dans tes paquets, toutes ses cartes en boîte 1, prêtes à réviser aujourd'hui.",
     "cards": {
       "one": "{{count}} carte",
       "other": "{{count}} cartes"

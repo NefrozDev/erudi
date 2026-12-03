@@ -244,7 +244,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
         ]);
       }
       if (rest === '/results') return json({ score: 50, bestScore: 80 });
-      if (rest === '/copies') return json({ ...decks[0], id: 'd8' }, 201);
+      // The copy opens as d1, a deck the mock knows.
+      if (rest === '/copies') return json(decks[0], 201);
       if (rest === '/reports') return route.fulfill({ status: 204 });
     }
 

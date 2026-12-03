@@ -1,3 +1,19 @@
+// Right after a copy from the Explorer: Plic, proud, says it worked.
+.deck-page__copied {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  --plic-size: 72px;
+
+  p {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+  }
+}
+
 .deck-page__header {
   display: flex;
   align-items: baseline;

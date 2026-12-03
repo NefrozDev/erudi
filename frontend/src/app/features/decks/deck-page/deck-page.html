@@ -8,6 +8,15 @@
       <p class="subtitle">{{ 'decks.notFoundText' | transloco }}</p>
     </section>
   } @else if (deck.hasValue() && cards.hasValue()) {
+    @if (justCopied) {
+      <section class="card deck-page__copied" role="status">
+        <app-plic mood="proud" />
+        <p>
+          <strong>{{ 'decks.copiedTitle' | transloco }}</strong>
+          {{ 'decks.copiedText' | transloco }}
+        </p>
+      </section>
+    }
     <header class="deck-page__header">
       <h1 class="title deck-page__title">{{ deck.value().name }}</h1>
       <a class="text-link" [routerLink]="['/decks', deckId(), 'edit']">
