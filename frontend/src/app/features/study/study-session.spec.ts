@@ -20,6 +20,7 @@ describe('StudySession', () => {
       front: 'to run out of',
       back: 'manquer de',
       box: 2,
+      source: null,
     },
     {
       id: 'c2',
@@ -28,6 +29,7 @@ describe('StudySession', () => {
       front: 'a deadline',
       back: 'une échéance',
       box: 1,
+      source: null,
     },
     {
       id: 'c3',
@@ -36,6 +38,7 @@ describe('StudySession', () => {
       front: '1830',
       back: 'Indépendance\nde la Belgique',
       box: 4,
+      source: null,
     },
   ];
   const testCards: TestCard[] = [
@@ -73,7 +76,7 @@ describe('StudySession', () => {
     decksApi.updateCard
       .mockReset()
       .mockImplementation((cardId, content) =>
-        of({ id: cardId, deckId: 'd1', box: 2, ...content }),
+        of({ id: cardId, deckId: 'd1', box: 2, source: null, ...content }),
       );
     // jsdom has no modal dialogs: open and close them as the browser would.
     HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
@@ -375,8 +378,14 @@ describe('StudySession', () => {
       front: `question ${index + 1}`,
       back: `answer ${index + 1}`,
       box: 1,
+      source: null,
     }));
-    const manyTests: TestCard[] = many.map(({ id, deckName, front, back }) => ({ id, deckName, front, back }));
+    const manyTests: TestCard[] = many.map(({ id, deckName, front, back }) => ({
+      id,
+      deckName,
+      front,
+      back,
+    }));
 
     beforeEach(() => {
       api.cards.mockReturnValue(of(many));
@@ -384,7 +393,9 @@ describe('StudySession', () => {
     });
 
     const scenes = () =>
-      [...host.querySelectorAll<HTMLElement>('app-celebration')].map((scene) => scene.dataset['scene']);
+      [...host.querySelectorAll<HTMLElement>('app-celebration')].map(
+        (scene) => scene.dataset['scene'],
+      );
 
     /** Lets the scene playing, if any, come to its end, as its timer would. */
     async function endScene(): Promise<void> {
@@ -522,7 +533,9 @@ describe('StudySession', () => {
 
   describe('where the cards went', () => {
     const boxCounts = () =>
-      [...host.querySelectorAll('app-box-moves .box-moves__count')].map((count) => count.textContent?.trim());
+      [...host.querySelectorAll('app-box-moves .box-moves__count')].map((count) =>
+        count.textContent?.trim(),
+      );
 
     beforeEach(() => {
       // Known: one box up; not known: back to box 1, as the API does.
@@ -592,7 +605,9 @@ describe('StudySession', () => {
       expect(host.querySelector('.flashcard--back')).toBeNull();
       const frontCorners = [...host.querySelectorAll('button.flashcard--front .flashcard__corner')];
       expect(frontCorners.map((corner) => corner.textContent?.trim())).toEqual(['?', '?']);
-      expect(frontCorners.every((corner) => corner.getAttribute('aria-hidden') === 'true')).toBe(true);
+      expect(frontCorners.every((corner) => corner.getAttribute('aria-hidden') === 'true')).toBe(
+        true,
+      );
 
       await click(buttonNamed(host, 'Retourner la carte'));
 
@@ -600,7 +615,9 @@ describe('StudySession', () => {
       expect(back.querySelector('svg')).not.toBeNull();
       expect(back.getAttribute('aria-hidden')).toBe('true');
       expect(host.querySelector('.flashcard--front')).toBeNull();
-      const backCorners = host.querySelectorAll('section.flashcard--back .flashcard__corner[aria-hidden="true"] svg');
+      const backCorners = host.querySelectorAll(
+        'section.flashcard--back .flashcard__corner[aria-hidden="true"] svg',
+      );
       expect(backCorners).toHaveLength(2);
     });
   });
@@ -680,7 +697,6 @@ describe('StudySession', () => {
 
       expect(cardText()).toBe('to run short of');
     });
-
   });
 
   describe('suggesting a correction in a test of someone else’s deck', () => {
@@ -713,7 +729,9 @@ describe('StudySession', () => {
       expect(decksApi.updateCard).not.toHaveBeenCalled();
       expect(host.querySelector('app-card-quick-edit')).toBeNull();
       expect(cardText()).toBe(before);
-      expect(textOf(host, '.study__suggested')).toBe("Merci ! Ta correction est envoyée à l'auteur.");
+      expect(textOf(host, '.study__suggested')).toBe(
+        "Merci ! Ta correction est envoyée à l'auteur.",
+      );
       expect(document.activeElement).toBe(
         query(host, 'button[aria-label="Proposer une correction"]'),
       );
@@ -755,6 +773,44 @@ describe('StudySession', () => {
       expect(textOf(host, 'app-card-quick-edit [role="alert"]')).toBe(message);
       expect(host.querySelector('app-card-quick-edit')).not.toBeNull();
       expect(textOf(host, '.study__suggested')).toBe('');
+    });
+  });
+
+  describe('correcting a card copied from the Explorer', () => {
+    const copied: StudyCard = {
+      ...cards[0],
+      source: { deckId: 'p1', cardId: 'pc1' },
+    };
+
+    beforeEach(() => api.cards.mockReturnValue(of([copied])));
+
+    it('should send the correction to the public card’s author, never editing the copy', async () => {
+      await render('quiz');
+      expect(host.querySelector('button[aria-label="Modifier la carte"]')).toBeNull();
+
+      await click(query(host, 'button[aria-label="Proposer une correction"]'));
+      expect(textOf(host, '#quick-edit-title')).toBe('Proposer une correction');
+      const field = query<HTMLTextAreaElement>(host, '#quick-edit-back');
+      field.value = 'être à court de';
+      field.dispatchEvent(new Event('input'));
+      await click(buttonNamed(host, 'Envoyer'));
+
+      expect(exploreApi.suggest).toHaveBeenCalledExactlyOnceWith('p1', 'pc1', {
+        front: copied.front,
+        back: 'être à court de',
+      });
+      expect(decksApi.updateCard).not.toHaveBeenCalled();
+      expect(textOf(host, '.study__suggested')).toBe(
+        "Merci ! Ta correction est envoyée à l'auteur.",
+      );
+    });
+
+    it('should still let the learner edit their own cards in the same deck', async () => {
+      api.cards.mockReturnValue(of([cards[1]]));
+      await render('quiz');
+
+      expect(host.querySelector('button[aria-label="Modifier la carte"]')).not.toBeNull();
+      expect(host.querySelector('button[aria-label="Proposer une correction"]')).toBeNull();
     });
   });
 

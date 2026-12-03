@@ -188,6 +188,7 @@
     "sideTooLong": "1000 caractères maximum.",
     "startsInBoxOne": "La carte démarre en boîte 1.",
     "keepsItsBox": "La carte reste en boîte {{box}} : corriger le texte ne la fait pas reculer.",
+    "followsSource": "Cette carte vient d'un paquet de l'Explorer : son texte suit celui de son auteur. S'il accepte ta correction, ta carte change aussi.",
     "limitReached": "Ce paquet a atteint la limite de 2000 cartes.",
     "delete": "Supprimer la carte",
     "deleteConfirm": "Supprimer cette carte ? C'est définitif.",

@@ -53,7 +53,14 @@ public sealed class StudyService(ErudiDbContext db, StudyCalendar calendar, Time
     private static readonly TimeSpan MaxSecondsOnACard = TimeSpan.FromMinutes(2);
 
     private static readonly Expression<Func<Card, StudyCardResponse>> ToResponse =
-        c => new StudyCardResponse(c.Id, c.DeckId, c.Deck.Name, c.Front, c.Back, c.Box);
+        c => new StudyCardResponse(
+            c.Id,
+            c.DeckId,
+            c.Deck.Name,
+            c.Front,
+            c.Back,
+            c.Box,
+            c.SourceCardId == null ? null : new Decks.Contracts.CardSourceResponse(c.SourceCard!.DeckId, c.SourceCard.Id));
 
     public async Task<StudySummaryResponse> SummarizeAsync(Guid userId, CancellationToken cancellationToken)
     {

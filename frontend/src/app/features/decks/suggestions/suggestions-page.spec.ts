@@ -29,7 +29,7 @@ describe('SuggestionsPage', () => {
       suggestedAt: '2026-11-18T08:00:00Z',
     },
   ];
-  const card: Card = { id: 'c1', deckId: 'd1', front: 'Belgique', back: 'Bruxelles', box: 3 };
+  const card: Card = { id: 'c1', deckId: 'd1', front: 'Belgique', back: 'Bruxelles', box: 3, source: null };
   const api = {
     suggestions: vi.fn<(deckId: string) => Observable<Suggestion[]>>(),
     acceptSuggestion: vi.fn<(deckId: string, id: string) => Observable<Card>>(),

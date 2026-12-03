@@ -104,8 +104,15 @@ namespace Erudi.Api.Data.Migrations
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("front");
 
+                    b.Property<Guid?>("SourceCardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_card_id");
+
                     b.HasKey("Id")
                         .HasName("pk_cards");
+
+                    b.HasIndex("SourceCardId")
+                        .HasDatabaseName("ix_cards_source_card_id");
 
                     b.HasIndex("DeckId", "DueOn")
                         .HasDatabaseName("ix_cards_deck_id_due_on");
@@ -454,7 +461,15 @@ namespace Erudi.Api.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_cards_decks_deck_id");
 
+                    b.HasOne("Erudi.Api.Decks.Card", "SourceCard")
+                        .WithMany()
+                        .HasForeignKey("SourceCardId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_cards_cards_source_card_id");
+
                     b.Navigation("Deck");
+
+                    b.Navigation("SourceCard");
                 });
 
             modelBuilder.Entity("Erudi.Api.Decks.Deck", b =>

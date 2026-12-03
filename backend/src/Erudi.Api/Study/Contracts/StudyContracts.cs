@@ -92,6 +92,7 @@ public sealed record DeckStatsResponse(
     DateOnly? LastStudiedOn,
     int SecondsPerCard);
 
-public sealed record StudyCardResponse(Guid Id, Guid DeckId, string DeckName, string Front, string Back, int Box);
+/// <param name="Source">The public card a copied card follows (see <see cref="Decks.Contracts.CardResponse"/>).</param>
+public sealed record StudyCardResponse(Guid Id, Guid DeckId, string DeckName, string Front, string Back, int Box, Decks.Contracts.CardSourceResponse? Source = null);
 
 public sealed record AnswerResponse(int Box, DateOnly DueOn);

@@ -16,6 +16,7 @@ import { firstValueFrom } from 'rxjs';
 import { httpStatus } from '../../../core/api/api-errors';
 import { CardContent, DecksApi } from '../../../core/decks/decks-api';
 import { ExploreApi } from '../../../core/explore/explore-api';
+import { suggestionError } from '../../../core/explore/suggestion-errors';
 import { SubmitOnEnter } from '../../../shared/forms/submit-on-enter';
 import { visibleError } from '../../../shared/forms/field-errors';
 import { CARD_SIDE_MAX_LENGTH, NOT_BLANK } from '../../decks/deck-rules';
@@ -25,8 +26,9 @@ import { CARD_SIDE_MAX_LENGTH, NOT_BLANK } from '../../decks/deck-rules';
  * wait for the end of the session. The card keeps its box. Escape or "Annuler" closes it
  * without saving; the browser gives the focus back to the button that opened it.
  *
- * With `publicDeckId`, the card is someone else's (a test of a public deck): the dialog sends
- * the correction to its author instead, and the card stays as it is.
+ * With `publicDeckId`, the text is someone else's (a test of a public deck, or a card copied
+ * from one, then `cardId` is the public card's): the dialog sends the correction to its author
+ * instead, and the card stays as it is.
  */
 @Component({
   selector: 'app-card-quick-edit',
@@ -116,13 +118,7 @@ export class CardQuickEdit {
       this.dialog().nativeElement.close();
       this.suggested.emit();
     } catch (error) {
-      this.formError.set(SUGGESTION_ERRORS[httpStatus(error) ?? 0] ?? 'common.saveError');
+      this.formError.set(suggestionError(error));
     }
   }
 }
-
-const SUGGESTION_ERRORS: Readonly<Record<number, string>> = {
-  400: 'study.suggest.unchanged',
-  404: 'study.suggest.gone',
-  409: 'study.suggest.limit',
-};

@@ -13,7 +13,7 @@ describe('DecksApi', () => {
     level: 2,
     published: false, masteredCount: 0, suggestionCount: 0,
   };
-  const card: Card = { id: 'c1', deckId: 'd1', front: 'to run out of', back: 'manquer de', box: 1 };
+  const card: Card = { id: 'c1', deckId: 'd1', front: 'to run out of', back: 'manquer de', box: 1, source: null };
   let api: DecksApi;
   let controller: HttpTestingController;
 
@@ -70,7 +70,7 @@ describe('DecksApi', () => {
   });
 
   it("should list and add a deck's cards", async () => {
-    const summary = { id: 'c1', front: 'to run out of', box: 1 };
+    const summary = { id: 'c1', front: 'to run out of', box: 1, source: null };
     expect(
       (await call(api.listCards('d1'), 'GET', '/api/decks/d1/cards', [summary])).result,
     ).toEqual([summary]);

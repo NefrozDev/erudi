@@ -30,6 +30,17 @@ export interface Card {
   front: string;
   back: string;
   box: number;
+  /** The public card a copied card follows; `null` for the learner's own cards. */
+  source: CardSource | null;
+}
+
+/**
+ * A copied card's text belongs to the public deck's author: the learner suggests corrections
+ * there (`ExploreApi.suggest`) instead of editing, and the author's changes reach the copy.
+ */
+export interface CardSource {
+  deckId: string;
+  cardId: string;
 }
 
 export interface CardContent {

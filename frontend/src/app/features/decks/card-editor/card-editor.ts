@@ -18,6 +18,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { httpStatus } from '../../../core/api/api-errors';
 import { CardContent, DecksApi } from '../../../core/decks/decks-api';
+import { ExploreApi } from '../../../core/explore/explore-api';
+import { suggestionError } from '../../../core/explore/suggestion-errors';
 import { countKey } from '../../../shared/i18n/count-key';
 import { visibleError } from '../../../shared/forms/field-errors';
 import { DeleteConfirmation } from '../../../shared/ui/delete-confirmation/delete-confirmation';
@@ -28,6 +30,9 @@ import { CARD_SIDE_MAX_LENGTH, NOT_BLANK } from '../deck-rules';
 /**
  * Screen 9: adds cards one after the other (`decks/:deckId/cards/new`), or edits and deletes
  * one (`…/cards/:cardId`). Enter saves, Shift+Enter adds a line.
+ *
+ * A card copied from the Explorer follows its author's text: the form then sends a correction
+ * to the author instead of saving, and the learner may still delete the card.
  */
 @Component({
   selector: 'app-card-editor',
@@ -46,6 +51,7 @@ import { CARD_SIDE_MAX_LENGTH, NOT_BLANK } from '../deck-rules';
 })
 export class CardEditor {
   private readonly api = inject(DecksApi);
+  private readonly exploreApi = inject(ExploreApi);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly frontField = viewChild<ElementRef<HTMLTextAreaElement>>('frontField');
@@ -67,6 +73,13 @@ export class CardEditor {
     params: () => this.cardId(),
     stream: ({ params }) => this.api.getCard(params),
   });
+
+  /** The public card whose author receives corrections, for a copied card. */
+  protected readonly source = computed(() =>
+    this.card.hasValue() ? this.card.value().source : null,
+  );
+  /** A correction went to the author since the screen opened. */
+  protected readonly suggested = signal(false);
 
   protected readonly notFound = computed(
     () => httpStatus(this.deck.error()) === 404 || httpStatus(this.card.error()) === 404,
@@ -135,6 +148,11 @@ export class CardEditor {
     this.formError.set(null);
     const cardId = this.cardId();
     const content = this.model();
+    const source = this.source();
+    if (source !== null) {
+      await this.suggest(source.deckId, source.cardId, content);
+      return;
+    }
 
     try {
       await firstValueFrom(
@@ -156,6 +174,21 @@ export class CardEditor {
     this.added.update((count) => count + 1);
     this.form().reset({ front: '', back: '' });
     afterNextRender(() => this.frontField()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  private async suggest(deckId: string, cardId: string, content: CardContent): Promise<void> {
+    this.suggested.set(false);
+    const card = this.card.hasValue() ? this.card.value() : null;
+    if (card !== null && content.front.trim() === card.front && content.back.trim() === card.back) {
+      this.formError.set('study.suggest.unchanged');
+      return;
+    }
+    try {
+      await firstValueFrom(this.exploreApi.suggest(deckId, cardId, content));
+      this.suggested.set(true);
+    } catch (error) {
+      this.formError.set(suggestionError(error));
+    }
   }
 
   /** Replaces the form in the history, so "back" from the deck does not reopen it. */

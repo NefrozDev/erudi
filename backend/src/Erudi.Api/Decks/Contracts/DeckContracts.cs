@@ -28,4 +28,8 @@ public sealed record DeckResponse(Guid Id, string Name, int CardCount, int DueCo
 
 public sealed record CardSummaryResponse(Guid Id, string Front, int Box);
 
-public sealed record CardResponse(Guid Id, Guid DeckId, string Front, string Back, int Box);
+/// <param name="Source">The public card a copied card follows; <c>null</c> for the learner's own cards.</param>
+public sealed record CardResponse(Guid Id, Guid DeckId, string Front, string Back, int Box, CardSourceResponse? Source = null);
+
+/// <summary>Where to send a correction of a copied card (the Explorer's suggestion endpoint).</summary>
+public sealed record CardSourceResponse(Guid DeckId, Guid CardId);

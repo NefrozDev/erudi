@@ -1,3 +1,4 @@
+using Erudi.Api.Decks;
 using Erudi.Api.Data;
 using Erudi.Api.Decks.Contracts;
 using Erudi.Api.Explore.Contracts;
@@ -29,15 +30,22 @@ public sealed class SuggestionService(ErudiDbContext db, TimeProvider clock)
 {
     public async Task<SuggestionOutcome> SuggestAsync(Guid userId, Guid deckId, Guid cardId, CardRequest request, CancellationToken cancellationToken)
     {
-        var card = await db.Cards
+        var shown = await db.Cards
             .Where(c => c.Id == cardId && c.DeckId == deckId && c.Deck.Publication != null)
-            .Select(c => new { c.Front, c.Back, c.Deck.OwnerId })
+            .Select(c => new { c.Id, c.SourceCardId })
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (card is null)
+        if (shown is null)
         {
             return SuggestionOutcome.NotFound;
         }
+
+        // A published copy shows its source's text: the correction goes to the source's author.
+        cardId = shown.SourceCardId ?? shown.Id;
+        var card = await db.Cards
+            .Where(c => c.Id == cardId)
+            .Select(c => new { c.Front, c.Back, c.Deck.OwnerId })
+            .SingleAsync(cancellationToken);
 
         if (card.OwnerId == userId)
         {
@@ -113,6 +121,7 @@ public sealed class SuggestionService(ErudiDbContext db, TimeProvider clock)
         await db.SaveChangesAsync(cancellationToken);
         var now = clock.GetUtcNow();
         await db.Decks.Where(d => d.Id == deckId).ExecuteUpdateAsync(setters => setters.SetProperty(d => d.UpdatedAt, now), cancellationToken);
+        await db.UpdateCopiesAsync(card, now, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         return new CardResponse(card.Id, card.DeckId, card.Front, card.Back, card.Box);

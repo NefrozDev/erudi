@@ -169,7 +169,8 @@ public sealed class ExploreService(ErudiDbContext db, StudyCalendar calendar, Ti
 
     /// <summary>
     /// Copies the deck into the learner's account as a deck of their own: the cards start in box 1
-    /// and are due today. Later changes by the author do not reach the copy.
+    /// and are due today. Each card stays linked to the author's (<see cref="Card.SourceCardId"/>),
+    /// so the author's corrections reach the copy and the learner suggests theirs.
     /// </summary>
     public async Task<DeckCopy> CopyAsync(Guid userId, Guid deckId, CancellationToken cancellationToken)
     {
@@ -187,7 +188,7 @@ public sealed class ExploreService(ErudiDbContext db, StudyCalendar calendar, Ti
         var sides = await db.Cards
             .Where(c => c.DeckId == deckId)
             .OrderBy(c => c.CreatedAt).ThenBy(c => c.Id)
-            .Select(c => new { c.Front, c.Back })
+            .Select(c => new { SourceCardId = c.SourceCardId ?? c.Id, c.Front, c.Back })
             .ToListAsync(cancellationToken);
 
         var now = clock.GetUtcNow();
@@ -199,6 +200,8 @@ public sealed class ExploreService(ErudiDbContext db, StudyCalendar calendar, Ti
             DeckId = copy.Id,
             Front = side.Front,
             Back = side.Back,
+            // A copy of a copy follows the original, whose author writes the text.
+            SourceCardId = side.SourceCardId,
             Box = LeitnerSchedule.FirstBox,
             DueOn = today,
             // One microsecond apart (PostgreSQL's precision), so the copy keeps the cards' order.

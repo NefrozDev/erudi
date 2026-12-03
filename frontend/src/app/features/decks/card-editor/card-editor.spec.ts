@@ -4,6 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { buttonNamed, linkNamed, query, settle, textOf, typeInto } from '../../../../testing/dom';
 import { Card, CardContent, Deck, DecksApi } from '../../../core/decks/decks-api';
+import { ExploreApi } from '../../../core/explore/explore-api';
 import { CardEditor } from './card-editor';
 
 describe('CardEditor', () => {
@@ -13,15 +14,27 @@ describe('CardEditor', () => {
     cardCount: 3,
     dueCount: 1,
     level: 2,
-    published: false, masteredCount: 0, suggestionCount: 0,
+    published: false,
+    masteredCount: 0,
+    suggestionCount: 0,
   };
-  const card: Card = { id: 'c1', deckId: 'd1', front: 'to run ot of', back: 'manquer de', box: 3 };
+  const card: Card = {
+    id: 'c1',
+    deckId: 'd1',
+    front: 'to run ot of',
+    back: 'manquer de',
+    box: 3,
+    source: null,
+  };
   const api = {
     get: vi.fn<(deckId: string) => Observable<Deck>>(),
     getCard: vi.fn<(cardId: string) => Observable<Card>>(),
     addCard: vi.fn<(deckId: string, content: CardContent) => Observable<Card>>(),
     updateCard: vi.fn<(cardId: string, content: CardContent) => Observable<Card>>(),
     deleteCard: vi.fn<(cardId: string) => Observable<void>>(),
+  };
+  const exploreApi = {
+    suggest: vi.fn<(deckId: string, cardId: string, content: CardContent) => Observable<void>>(),
   };
   let fixture: ComponentFixture<CardEditor>;
   let host: HTMLElement;
@@ -33,8 +46,13 @@ describe('CardEditor', () => {
     api.addCard.mockReset().mockReturnValue(of({ ...card, id: 'c9', box: 1 }));
     api.updateCard.mockReset().mockReturnValue(of(card));
     api.deleteCard.mockReset().mockReturnValue(of(undefined));
+    exploreApi.suggest.mockReset().mockReturnValue(of(undefined));
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DecksApi, useValue: api }],
+      providers: [
+        provideRouter([]),
+        { provide: DecksApi, useValue: api },
+        { provide: ExploreApi, useValue: exploreApi },
+      ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
@@ -212,6 +230,67 @@ describe('CardEditor', () => {
       await click(buttonNamed(host, 'Supprimer définitivement'));
 
       expect(navigate).toHaveBeenCalledExactlyOnceWith(['/decks', 'd1'], { replaceUrl: true });
+    });
+  });
+
+  describe('when the card was copied from the Explorer', () => {
+    const copied: Card = {
+      ...card,
+      front: 'to run out of',
+      source: { deckId: 'p1', cardId: 'pc1' },
+    };
+
+    beforeEach(async () => {
+      api.getCard.mockReturnValue(of(copied));
+      await render('c1');
+    });
+
+    it('should explain that its text follows the author’s', () => {
+      expect(textOf(host, 'h1')).toBe('Proposer une correction');
+      expect(textOf(host, '.page__form > .subtitle')).toContain(
+        'son texte suit celui de son auteur',
+      );
+      expect(textOf(host, '.card-editor__box')).toContain("ton nom d'utilisateur");
+      expect(host.querySelector('app-delete-confirmation')).not.toBeNull();
+    });
+
+    it('should send the correction to the author and stay, never saving the copy', async () => {
+      typeInto(host, '#card-back', 'être à court de');
+      await click(buttonNamed(host, 'Envoyer'));
+
+      expect(exploreApi.suggest).toHaveBeenCalledExactlyOnceWith('p1', 'pc1', {
+        front: 'to run out of',
+        back: 'être à court de',
+      });
+      expect(api.updateCard).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(textOf(host, '.card-editor__added')).toBe(
+        "Merci ! Ta correction est envoyée à l'auteur.",
+      );
+      expect(linkNamed(host, 'Terminer').getAttribute('href')).toBe('/decks/d1');
+    });
+
+    it('should not send a correction that changes nothing', async () => {
+      await click(buttonNamed(host, 'Envoyer'));
+
+      expect(exploreApi.suggest).not.toHaveBeenCalled();
+      expect(textOf(host, '.page__actions [role="alert"]')).toBe(
+        "Modifie le recto ou le verso avant d'envoyer.",
+      );
+    });
+
+    it.each([
+      [404, "Cette carte n'est plus publiée."],
+      [409, 'Tu as déjà 100 corrections en attente. Attends que les auteurs y répondent.'],
+      [500, "L'enregistrement a échoué. Réessaie dans un instant."],
+    ])('should explain a %s answer', async (status, message) => {
+      exploreApi.suggest.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+      typeInto(host, '#card-front', 'to run short of');
+
+      await click(buttonNamed(host, 'Envoyer'));
+
+      expect(textOf(host, '.page__actions [role="alert"]')).toBe(message);
+      expect(textOf(host, '.card-editor__added')).toBe('');
     });
   });
 

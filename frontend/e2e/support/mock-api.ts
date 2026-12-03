@@ -15,6 +15,8 @@ export interface MockOptions {
   longSession?: boolean;
   /** Other learners suggested corrections of the first deck's cards. */
   suggestions?: boolean;
+  /** The first deck's cards were copied from the Explorer: their text is the author's. */
+  copied?: boolean;
   /** The intro was already seen on this device, so signing out leads to the sign-in screen. */
   introSeen?: boolean;
 }
@@ -48,10 +50,10 @@ const decks = [
   },
 ];
 
-const cards = [
-  { id: 'c1', deckId: 'd1', front: 'to be', back: 'être', box: 1 },
-  { id: 'c2', deckId: 'd1', front: 'to have', back: 'avoir', box: 2 },
-  { id: 'c3', deckId: 'd1', front: 'to go', back: 'aller', box: 3 },
+const ownCards = [
+  { id: 'c1', deckId: 'd1', front: 'to be', back: 'être', box: 1, source: null },
+  { id: 'c2', deckId: 'd1', front: 'to have', back: 'avoir', box: 2, source: null },
+  { id: 'c3', deckId: 'd1', front: 'to go', back: 'aller', box: 3, source: null },
 ];
 
 const publicDeck = {
@@ -66,6 +68,9 @@ const publicDeck = {
 /** Answers every /api call the app makes, like the real API would for these data. */
 export async function mockApi(page: Page, options: MockOptions = {}): Promise<void> {
   const session = options.session ?? 'learner';
+  const cards = ownCards.map((c) =>
+    options.copied ? { ...c, source: { deckId: 'p1', cardId: `p${c.id}` } } : c,
+  );
   const myDecks = options.noDecks
     ? []
     : decks.map((d) => (options.suggestions && d.id === 'd1' ? { ...d, suggestionCount: 2 } : d));

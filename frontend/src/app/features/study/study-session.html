@@ -273,9 +273,9 @@
 @if (editing() && current(); as card) {
   @if (editedContent(); as content) {
     <app-card-quick-edit
-      [cardId]="card.id"
+      [cardId]="suggestionTarget()?.cardId ?? card.id"
       [content]="content"
-      [publicDeckId]="suggesting() ? deckId() : undefined"
+      [publicDeckId]="suggestionTarget()?.deckId"
       (saved)="edited($event)"
       (suggested)="suggested()"
       (closed)="stopEditing()"

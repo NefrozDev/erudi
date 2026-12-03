@@ -86,9 +86,24 @@ public sealed class PublicationService(ErudiDbContext db, TimeProvider clock)
         return new Publishing.Published(await Owned(ownerId, deckId).Select(ToResponse).SingleAsync(cancellationToken));
     }
 
-    /// <summary>Removes the deck from the Explorer. Copies already made stay with their learners.</summary>
-    public async Task<bool> UnpublishAsync(Guid ownerId, Guid deckId, CancellationToken cancellationToken) =>
-        await Owned(ownerId, deckId).ExecuteDeleteAsync(cancellationToken) > 0;
+    /// <summary>
+    /// Removes the deck from the Explorer. Copies already made stay with their learners and stop
+    /// following it: their cards become theirs to edit.
+    /// </summary>
+    public async Task<bool> UnpublishAsync(Guid ownerId, Guid deckId, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (await Owned(ownerId, deckId).ExecuteDeleteAsync(cancellationToken) == 0)
+        {
+            return false;
+        }
+
+        await db.Cards
+            .Where(c => c.SourceCard!.DeckId == deckId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.SourceCardId, (Guid?)null), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
 
     private IQueryable<DeckPublication> Owned(Guid ownerId, Guid deckId) =>
         db.DeckPublications.Where(p => p.DeckId == deckId && p.Deck.OwnerId == ownerId);

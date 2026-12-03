@@ -12,6 +12,7 @@ describe('StudyApi', () => {
     front: 'to run out of',
     back: 'manquer de',
     box: 2,
+    source: null,
   };
   let api: StudyApi;
   let controller: HttpTestingController;

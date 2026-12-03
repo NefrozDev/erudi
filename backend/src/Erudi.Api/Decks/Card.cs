@@ -22,4 +22,13 @@ public sealed class Card
     public DateOnly DueOn { get; set; }
 
     public DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>
+    /// The public card this one was copied from. While set, the author's text wins: the learner
+    /// suggests corrections instead of editing, and the author's changes reach the copy. It is
+    /// cleared when the source card is deleted or its deck leaves the Explorer.
+    /// </summary>
+    public Guid? SourceCardId { get; set; }
+
+    public Card? SourceCard { get; init; }
 }

@@ -82,6 +82,26 @@ export const screens: Screen[] = [
   },
   { name: 'new card', url: '/decks/d1/cards/new' },
   { name: 'edit card', url: '/decks/d1/cards/c1' },
+  { name: 'copied card', url: '/decks/d1/cards/c1', mock: { copied: true } },
+  {
+    name: 'copied card, correction sent',
+    url: '/decks/d1/cards/c1',
+    mock: { copied: true },
+    act: async (page) => {
+      await page.getByLabel('Verso').fill('être, exister');
+      await page.getByRole('button', { name: 'Envoyer' }).click();
+      await expect(page.getByText('Merci ! Ta correction est envoyée')).toBeVisible();
+    },
+  },
+  {
+    name: 'quiz, suggesting a correction of a copied card',
+    url: '/study/quiz',
+    mock: { copied: true },
+    act: async (page) => {
+      await page.getByRole('button', { name: 'Proposer une correction' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    },
+  },
   { name: 'quiz, question', url: '/study/quiz' },
   {
     name: 'quiz, answer',

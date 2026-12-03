@@ -29,6 +29,20 @@ public abstract record CardCreation
     public sealed record LimitReached : CardCreation;
 }
 
+public abstract record CardUpdate
+{
+    private CardUpdate()
+    {
+    }
+
+    public sealed record Updated(CardResponse Card) : CardUpdate;
+
+    public sealed record NotFound : CardUpdate;
+
+    /// <summary>A copy of a public card: only its author changes the text.</summary>
+    public sealed record FollowsSource : CardUpdate;
+}
+
 /// <summary>
 /// A learner's decks and cards. Every query is scoped to the owner: someone else's deck or card
 /// is reported as missing, never as forbidden, so guessing ids reveals nothing.
@@ -136,24 +150,40 @@ public sealed class DeckService(ErudiDbContext db, StudyCalendar calendar, TimeP
 
     public Task<CardResponse?> FindCardAsync(Guid ownerId, Guid cardId, CancellationToken cancellationToken) =>
         OwnedCard(ownerId, cardId)
-            .Select(c => new CardResponse(c.Id, c.DeckId, c.Front, c.Back, c.Box))
+            .Select(c => new CardResponse(
+                c.Id,
+                c.DeckId,
+                c.Front,
+                c.Back,
+                c.Box,
+                c.SourceCardId == null ? null : new CardSourceResponse(c.SourceCard!.DeckId, c.SourceCard.Id)))
             .SingleOrDefaultAsync(cancellationToken);
 
-    public async Task<CardResponse?> UpdateCardAsync(Guid ownerId, Guid cardId, CardRequest request, CancellationToken cancellationToken)
+    public async Task<CardUpdate> UpdateCardAsync(Guid ownerId, Guid cardId, CardRequest request, CancellationToken cancellationToken)
     {
         var card = await OwnedCard(ownerId, cardId).SingleOrDefaultAsync(cancellationToken);
         if (card is null)
         {
-            return null;
+            return new CardUpdate.NotFound();
+        }
+
+        // A copied card follows its author's text: the learner suggests a correction instead.
+        if (card.SourceCardId is not null)
+        {
+            return new CardUpdate.FollowsSource();
         }
 
         // The box stays: fixing a typo does not mean the learner knows the card less.
         card.Front = request.Front.Trim();
         card.Back = request.Back.Trim();
+        var now = clock.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        await TouchAsync(card.DeckId, clock.GetUtcNow(), cancellationToken);
+        await TouchAsync(card.DeckId, now, cancellationToken);
+        await db.UpdateCopiesAsync(card, now, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
-        return ToResponse(card);
+        return new CardUpdate.Updated(ToResponse(card));
     }
 
     public async Task<bool> DeleteCardAsync(Guid ownerId, Guid cardId, CancellationToken cancellationToken)

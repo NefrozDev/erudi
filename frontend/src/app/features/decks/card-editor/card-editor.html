@@ -25,10 +25,18 @@
       </button>
     </div>
   } @else if (ready()) {
-    <h1 class="title">{{ (editing() ? 'cards.editTitle' : 'cards.newTitle') | transloco }}</h1>
+    <h1 class="title">
+      @if (source()) {
+        {{ 'study.suggest.title' | transloco }}
+      } @else {
+        {{ (editing() ? 'cards.editTitle' : 'cards.newTitle') | transloco }}
+      }
+    </h1>
 
     <form class="page__form" [formRoot]="form">
-      @if (!editing()) {
+      @if (source()) {
+        <p class="subtitle">{{ 'cards.followsSource' | transloco }}</p>
+      } @else if (!editing()) {
         <p class="subtitle">{{ 'cards.enterHint' | transloco }}</p>
       }
 
@@ -68,7 +76,9 @@
       </div>
 
       <p class="subtitle card-editor__box">
-        @if (card.hasValue()) {
+        @if (source()) {
+          {{ 'study.suggest.note' | transloco }}
+        } @else if (card.hasValue()) {
           {{ 'cards.keepsItsBox' | transloco: { box: card.value().box } }}
         } @else {
           {{ 'cards.startsInBoxOne' | transloco }}
@@ -94,13 +104,19 @@
         <p class="card-editor__added" role="status">
           @if (added() > 0) {
             {{ addedKey() | transloco: { count: added() } }}
+          } @else if (suggested()) {
+            {{ 'study.suggest.sent' | transloco }}
           }
         </p>
         <button class="button" type="submit" [disabled]="form().submitting() || deleting()">
-          {{ (editing() ? 'common.save' : 'cards.add') | transloco }}
+          @if (source()) {
+            {{ 'study.suggest.send' | transloco }}
+          } @else {
+            {{ (editing() ? 'common.save' : 'cards.add') | transloco }}
+          }
         </button>
         <a class="button button--secondary" [routerLink]="deckLink()">
-          {{ (added() > 0 ? 'cards.done' : 'common.cancel') | transloco }}
+          {{ (added() > 0 || suggested() ? 'cards.done' : 'common.cancel') | transloco }}
         </a>
       </div>
     </form>

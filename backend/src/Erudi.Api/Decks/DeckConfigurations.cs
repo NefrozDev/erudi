@@ -28,6 +28,9 @@ internal sealed class CardConfiguration : IEntityTypeConfiguration<Card>
         builder.Property(c => c.Back).HasMaxLength(DeckRules.CardSideMaxLength);
         builder.HasOne(c => c.Deck).WithMany(d => d.Cards).HasForeignKey(c => c.DeckId).OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasOne(c => c.SourceCard).WithMany().HasForeignKey(c => c.SourceCardId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(c => c.SourceCardId);
+
         // Serves both a deck's card list and its due cards.
         builder.HasIndex(c => new { c.DeckId, c.DueOn });
     }

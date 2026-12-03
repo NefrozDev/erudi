@@ -35,7 +35,7 @@ import {
   nextScene,
 } from '../../shared/ui/celebration/celebration';
 import { shuffle } from '../../shared/random/shuffle';
-import { CardContent } from '../../core/decks/decks-api';
+import { CardContent, CardSource } from '../../core/decks/decks-api';
 import { BoxMeter } from '../../shared/ui/box-meter/box-meter';
 import { Plic } from '../../shared/ui/plic/plic';
 import { CardQuickEdit } from './card-quick-edit/card-quick-edit';
@@ -52,6 +52,8 @@ interface SessionCard {
   front: string;
   back: string;
   box?: number;
+  /** A copied card: corrections go to its author (see `Card.source`). */
+  source?: CardSource | null;
   /** Asked from the back: the back is the question, the front the answer. */
   reversed: boolean;
 }
@@ -87,7 +89,16 @@ function isEditable(target: EventTarget | null): boolean {
 @Component({
   selector: 'app-study-session',
   host: { '(document:keydown)': 'onKeydown($event)' },
-  imports: [BoxMeter, BoxMoves, CardQuickEdit, Celebration, NgTemplateOutlet, Plic, RouterLink, TranslocoPipe],
+  imports: [
+    BoxMeter,
+    BoxMoves,
+    CardQuickEdit,
+    Celebration,
+    NgTemplateOutlet,
+    Plic,
+    RouterLink,
+    TranslocoPipe,
+  ],
   templateUrl: './study-session.html',
   styleUrl: './study-session.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -195,8 +206,21 @@ export class StudySession {
     return correction === undefined ? card : { ...card, ...correction };
   });
   protected readonly failedCount = computed(() => this.failedCards().length);
-  /** Public deck cards are not the learner's: a correction goes to their author instead. */
-  protected readonly suggesting = computed(() => this.mode() === 'test');
+  /**
+   * Where a correction of the current card goes when its text is not the learner's: a public
+   * deck's card in a test, or a card copied from one. `null` when the learner edits it.
+   */
+  protected readonly suggestionTarget = computed<CardSource | null>(() => {
+    const card = this.current();
+    if (card === undefined) {
+      return null;
+    }
+    if (this.mode() === 'test') {
+      return { deckId: this.deckId() ?? '', cardId: card.id };
+    }
+    return card.source ?? null;
+  });
+  protected readonly suggesting = computed(() => this.suggestionTarget() !== null);
   protected readonly editing = signal(false);
   /** Cards whose correction went to the author during this test. */
   protected readonly suggestedCards = signal<ReadonlySet<string>>(new Set());

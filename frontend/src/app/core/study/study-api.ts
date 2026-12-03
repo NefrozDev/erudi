@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { CardSource } from '../decks/decks-api';
 
 /**
  * `quiz` asks the due cards and moves them between the Leitner boxes; `practice` asks random
@@ -88,6 +89,8 @@ export interface StudyCard {
   front: string;
   back: string;
   box: number;
+  /** The public card a copied card follows (see `Card.source`). */
+  source: CardSource | null;
 }
 
 /** Which cards a session asks. Every deck, at the API's default size, when empty. */
