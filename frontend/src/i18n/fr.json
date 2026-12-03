@@ -16,7 +16,8 @@
     "publicDeck": "Paquet public",
     "test": "Test",
     "report": "Signaler un paquet",
-    "publish": "Publier un paquet"
+    "publish": "Publier un paquet",
+    "suggestions": "Corrections proposées"
   },
   "intro": {
     "skip": "Passer",
@@ -113,6 +114,10 @@
   },
   "decks": {
     "back": "Paquets",
+    "suggestionCount": {
+      "one": "{{count}} correction proposée",
+      "other": "{{count}} corrections proposées"
+    },
     "copiedTitle": "Paquet ajouté !",
     "copiedText": "Il est maintenant dans tes paquets, toutes ses cartes en boîte 1, prêtes à réviser aujourd'hui.",
     "cards": {
@@ -207,6 +212,16 @@
       "title": "Modifier la carte",
       "keepsBox": "La carte reste dans sa boîte : corriger le texte ne la fait pas reculer.",
       "gone": "Cette carte n'existe plus."
+    },
+    "suggest": {
+      "open": "Proposer une correction",
+      "title": "Proposer une correction",
+      "note": "L'auteur du paquet verra ta proposition et ton nom d'utilisateur, et choisira de l'accepter ou non.",
+      "send": "Envoyer",
+      "sent": "Merci ! Ta correction est envoyée à l'auteur.",
+      "unchanged": "Modifie le recto ou le verso avant d'envoyer.",
+      "gone": "Cette carte n'est plus publiée.",
+      "limit": "Tu as déjà 100 corrections en attente. Attends que les auteurs y répondent."
     },
     "done": {
       "title": "Bravo !",
@@ -563,5 +578,25 @@
     "signOut": "Se déconnecter",
     "manageAccount": "Gérer mon compte Synapse",
     "manageAccountHint": "Pseudo, email, mot de passe et suppression du compte, pour toutes les applications Synapse."
+  },
+  "suggestions": {
+    "backToDeck": "Paquet",
+    "title": "Corrections proposées",
+    "intro": "D'autres apprenants ont repéré une erreur dans ton paquet public. Accepte une correction et la carte prend ce texte, en gardant sa boîte.",
+    "by": "Par {{author}}, {{when}}",
+    "front": "Recto",
+    "back": "Verso",
+    "before": "Avant :",
+    "after": "Après :",
+    "unchanged": "inchangé",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "about": "la correction de {{author}} sur « {{front}} »",
+    "accepted": "Correction acceptée : la carte est à jour.",
+    "refused": "Correction refusée.",
+    "gone": "Cette correction n'existe plus.",
+    "actionError": "L'action a échoué. Réessaie dans un instant.",
+    "emptyTitle": "Aucune correction en attente",
+    "emptyText": "Quand quelqu'un proposera une correction d'une de tes cartes publiques, elle apparaîtra ici."
   }
 }

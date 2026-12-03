@@ -140,20 +140,26 @@
           <span class="study__progress-fill" [style.width.%]="progress()"></span>
         </div>
         <span class="study__count" aria-hidden="true">{{ index() + 1 }}/{{ total() }}</span>
-        @if (canEdit()) {
-          <button
-            type="button"
-            class="study__icon-button"
-            #editButton
-            [attr.aria-label]="'study.edit.open' | transloco"
-            (click)="editing.set(true)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
-            </svg>
-          </button>
-        }
+        <button
+          type="button"
+          class="study__icon-button"
+          #editButton
+          [attr.aria-label]="(suggesting() ? 'study.suggest.open' : 'study.edit.open') | transloco"
+          (click)="editing.set(true)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
+          </svg>
+        </button>
       </header>
+      <!-- Always in the page, so screen readers announce the message when it appears. -->
+      <p class="study__suggested" role="status">
+        @if (current(); as card) {
+          @if (suggestedCards().has(card.id)) {
+            {{ 'study.suggest.sent' | transloco }}
+          }
+        }
+      </p>
 
       @if (!flipped()) {
         <button type="button" class="flashcard flashcard--front" #frontFace (click)="flip()">
@@ -269,7 +275,9 @@
     <app-card-quick-edit
       [cardId]="card.id"
       [content]="content"
+      [publicDeckId]="suggesting() ? deckId() : undefined"
       (saved)="edited($event)"
+      (suggested)="suggested()"
       (closed)="stopEditing()"
     />
   }

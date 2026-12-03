@@ -90,6 +90,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/decks/deck-page/deck-page').then((m) => m.DeckPage),
       },
       {
+        path: 'decks/:deckId/suggestions',
+        title: 'titles.suggestions',
+        loadComponent: () =>
+          import('./features/decks/suggestions/suggestions-page').then((m) => m.SuggestionsPage),
+      },
+      {
         path: 'decks/:deckId/edit',
         title: 'titles.editDeck',
         loadComponent: () => import('./features/decks/deck-form/deck-form').then((m) => m.DeckForm),

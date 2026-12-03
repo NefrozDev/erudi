@@ -83,7 +83,7 @@ describe('ExploreApi', () => {
       dueCount: 2,
       level: 1,
       published: false,
-      masteredCount: 0,
+      masteredCount: 0, suggestionCount: 0,
     };
     expect((await call(api.copy('d1'), 'POST', '/api/explore/d1/copies', copy)).result).toEqual(
       copy,
@@ -96,6 +96,17 @@ describe('ExploreApi', () => {
       null,
     );
     expect(report.body).toEqual({ reason: 'incorrect', details: 'La carte 3' });
+  });
+
+  it('should suggest a correction of a card, with encoded ids', async () => {
+    const content = { front: 'Belgique', back: 'Bruxelles' };
+    const { body } = await call(
+      api.suggest('d1', 'c/1', content),
+      'POST',
+      '/api/explore/d1/cards/c%2F1/suggestions',
+      null,
+    );
+    expect(body).toEqual(content);
   });
 
   it("should read, publish and unpublish the learner's deck", async () => {

@@ -14,6 +14,8 @@ export interface Deck {
   published: boolean;
   /** Cards in box 4 or 5. */
   masteredCount: number;
+  /** Corrections of its cards that other learners suggested, waiting for the owner. */
+  suggestionCount: number;
 }
 
 export interface CardSummary {
@@ -33,6 +35,22 @@ export interface Card {
 export interface CardContent {
   front: string;
   back: string;
+}
+
+/** A correction of one of the learner's public cards, suggested by another learner. */
+export interface Suggestion {
+  id: string;
+  cardId: string;
+  /** The card as it is now. */
+  currentFront: string;
+  currentBack: string;
+  /** The card as suggested. */
+  front: string;
+  back: string;
+  /** The username of the learner who suggested it. */
+  author: string;
+  /** ISO date-time. */
+  suggestedAt: string;
 }
 
 /**
@@ -87,6 +105,24 @@ export class DecksApi {
   deleteCard(cardId: string): Observable<void> {
     return this.http.delete<void>(cardUrl(cardId));
   }
+
+  /** The corrections other learners suggested on the deck's cards, oldest first. */
+  suggestions(deckId: string): Observable<Suggestion[]> {
+    return this.http.get<Suggestion[]>(`${deckUrl(deckId)}/suggestions`);
+  }
+
+  /** The card takes the suggested text and keeps its box. */
+  acceptSuggestion(deckId: string, suggestionId: string): Observable<Card> {
+    return this.http.post<Card>(`${suggestionUrl(deckId, suggestionId)}/accept`, null);
+  }
+
+  refuseSuggestion(deckId: string, suggestionId: string): Observable<void> {
+    return this.http.delete<void>(suggestionUrl(deckId, suggestionId));
+  }
+}
+
+function suggestionUrl(deckId: string, suggestionId: string): string {
+  return `${deckUrl(deckId)}/suggestions/${encodeURIComponent(suggestionId)}`;
 }
 
 function deckUrl(deckId: string): string {

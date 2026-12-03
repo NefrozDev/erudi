@@ -1,0 +1,97 @@
+<main class="page suggestions-page">
+  <a class="back-link" [routerLink]="['/decks', deckId()]">{{ 'suggestions.backToDeck' | transloco }}</a>
+
+  @if (notFound()) {
+    <section class="card state-card">
+      <app-plic mood="surprised" />
+      <h1 class="state-card__title">{{ 'decks.notFoundTitle' | transloco }}</h1>
+      <p class="subtitle">{{ 'decks.notFoundText' | transloco }}</p>
+    </section>
+  } @else {
+    <h1 class="title">{{ 'suggestions.title' | transloco }}</h1>
+    <p class="subtitle">{{ 'suggestions.intro' | transloco }}</p>
+    <!-- Always in the page, so screen readers announce each change. -->
+    <p class="suggestions-page__status" role="status">
+      @if (announcement(); as announcement) {
+        {{ announcement | transloco }}
+      }
+    </p>
+
+    @if (suggestions.hasValue()) {
+      @if (rows().length === 0) {
+        <section class="card state-card">
+          <app-plic mood="sleepy" />
+          <h2 class="state-card__title">{{ 'suggestions.emptyTitle' | transloco }}</h2>
+          <p class="subtitle">{{ 'suggestions.emptyText' | transloco }}</p>
+        </section>
+      } @else {
+        <ul class="suggestions-page__list">
+          @for (suggestion of rows(); track suggestion.id) {
+            @let about = 'suggestions.about' | transloco: { author: suggestion.author, front: suggestion.currentFront };
+            <li class="card suggestion">
+              <p class="suggestion__by">
+                {{ 'suggestions.by' | transloco: { author: suggestion.author, when: suggestion.when } }}
+              </p>
+              <dl class="suggestion__sides">
+                @for (row of suggestion.sides; track row.label) {
+                  <div class="suggestion__side">
+                    <dt class="suggestion__label">{{ row.label | transloco }}</dt>
+                    @if (row.changed) {
+                      <dd class="suggestion__text">
+                        <del>
+                          <span class="visually-hidden">{{ 'suggestions.before' | transloco }}</span>
+                          {{ row.current }}
+                        </del>
+                        <ins>
+                          <span class="visually-hidden">{{ 'suggestions.after' | transloco }}</span>
+                          {{ row.suggested }}
+                        </ins>
+                      </dd>
+                    } @else {
+                      <dd class="suggestion__text">
+                        {{ row.current }}
+                        <span class="suggestion__unchanged">({{ 'suggestions.unchanged' | transloco }})</span>
+                      </dd>
+                    }
+                  </div>
+                }
+              </dl>
+              @if (failed(); as failed) {
+                @if (failed.id === suggestion.id) {
+                  <p class="alert" role="alert">{{ failed.message | transloco }}</p>
+                }
+              }
+              <div class="suggestion__actions">
+                <button
+                  type="button"
+                  class="button button--secondary"
+                  [disabled]="busyId() !== null"
+                  (click)="refuse(suggestion)"
+                >
+                  {{ 'suggestions.refuse' | transloco }}
+                  <span class="visually-hidden">{{ about }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="button"
+                  [disabled]="busyId() !== null"
+                  (click)="accept(suggestion)"
+                >
+                  {{ 'suggestions.accept' | transloco }}
+                  <span class="visually-hidden">{{ about }}</span>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    } @else if (suggestions.error()) {
+      <div class="alert alert--retry" role="alert">
+        <p>{{ 'common.loadError' | transloco }}</p>
+        <button type="button" class="text-link" (click)="suggestions.reload()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    }
+  }
+</main>

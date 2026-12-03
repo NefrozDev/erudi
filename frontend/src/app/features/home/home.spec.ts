@@ -20,10 +20,10 @@ describe('Home', () => {
   const summary = vi.fn<() => Observable<StudySummary>>();
   const deleteDeck = vi.fn<(deckId: string) => Observable<void>>();
   const decks: Deck[] = [
-    { id: 'd1', name: 'anglais', cardCount: 120, dueCount: 12, level: 3, published: false, masteredCount: 0 },
-    { id: 'd2', name: 'Permis', cardCount: 8, dueCount: 1, level: 2, published: false, masteredCount: 0 },
-    { id: 'd3', name: 'Histoire', cardCount: 4, dueCount: 0, level: 4, published: false, masteredCount: 0 },
-    { id: 'd4', name: '🎵 Solfège', cardCount: 0, dueCount: 0, level: 0, published: false, masteredCount: 0 },
+    { id: 'd1', name: 'anglais', cardCount: 120, dueCount: 12, level: 3, published: false, masteredCount: 0, suggestionCount: 0},
+    { id: 'd2', name: 'Permis', cardCount: 8, dueCount: 1, level: 2, published: false, masteredCount: 0, suggestionCount: 0},
+    { id: 'd3', name: 'Histoire', cardCount: 4, dueCount: 0, level: 4, published: false, masteredCount: 0, suggestionCount: 0},
+    { id: 'd4', name: '🎵 Solfège', cardCount: 0, dueCount: 0, level: 0, published: false, masteredCount: 0, suggestionCount: 0},
   ];
   let fixture: ComponentFixture<Home>;
 
@@ -120,6 +120,15 @@ describe('Home', () => {
     const after = (await render()).querySelector('.deck-row__tile')?.getAttribute('data-tone');
 
     expect(after).toBe(before);
+  });
+
+  it('should flag a deck with corrections waiting for its author, inside its link', async () => {
+    list.mockReturnValue(of([{ ...decks[0], published: true, suggestionCount: 2 }, decks[1]]));
+    const host = await render();
+
+    const [withSuggestions, without] = rows(host);
+    expect(textOf(withSuggestions, '.deck-row__suggestions')).toBe('2 corrections proposées');
+    expect(without.querySelector('.deck-row__suggestions')).toBeNull();
   });
 
   it('should offer to create another deck', async () => {

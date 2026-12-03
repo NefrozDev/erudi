@@ -14,7 +14,7 @@ describe('DeckPage', () => {
     cardCount: 3,
     dueCount: 1,
     level: 2,
-    published: false, masteredCount: 0,
+    published: false, masteredCount: 0, suggestionCount: 0,
   };
   const cards: CardSummary[] = [
     { id: 'c1', front: 'to run out of', box: 2 },
@@ -83,6 +83,22 @@ describe('DeckPage', () => {
     const host = await render();
 
     expect(host.querySelector('.deck-page__copied')).toBeNull();
+  });
+
+  it('should lead to the corrections waiting for the author, with their count', async () => {
+    get.mockReturnValue(of({ ...deck, published: true, suggestionCount: 1 }));
+    const host = await render();
+
+    const link = query<HTMLAnchorElement>(host, '.deck-page__suggestions');
+    expect(link.getAttribute('href')).toBe('/decks/d1/suggestions');
+    expect(link.textContent?.replace(/\s+/g, ' ').trim()).toBe('1 1 correction proposée');
+    expect(query(link, '.deck-page__badge').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('should not mention corrections when none is waiting', async () => {
+    const host = await render();
+
+    expect(host.querySelector('.deck-page__suggestions')).toBeNull();
   });
 
   it('should load the deck and its cards once', async () => {
@@ -215,7 +231,7 @@ describe('DeckPage', () => {
   });
 
   it('should show that a deck is published, with its public page and publication', async () => {
-    get.mockReturnValue(of({ ...deck, published: true, masteredCount: 0 }));
+    get.mockReturnValue(of({ ...deck, published: true, masteredCount: 0, suggestionCount: 0}));
 
     const host = await render();
 

@@ -11,7 +11,7 @@ describe('DecksApi', () => {
     cardCount: 3,
     dueCount: 1,
     level: 2,
-    published: false, masteredCount: 0,
+    published: false, masteredCount: 0, suggestionCount: 0,
   };
   const card: Card = { id: 'c1', deckId: 'd1', front: 'to run out of', back: 'manquer de', box: 1 };
   let api: DecksApi;
@@ -53,6 +53,20 @@ describe('DecksApi', () => {
     expect(renamed.body).toEqual({ name: 'English' });
 
     await call(api.delete('d1'), 'DELETE', '/api/decks/d1', null);
+  });
+
+  it("should list, accept and refuse the corrections suggested on a deck's cards", async () => {
+    expect((await call(api.suggestions('d1'), 'GET', '/api/decks/d1/suggestions', [])).result).toEqual(
+      [],
+    );
+    const accepted = await call(
+      api.acceptSuggestion('d1', 's/1'),
+      'POST',
+      '/api/decks/d1/suggestions/s%2F1/accept',
+      card,
+    );
+    expect(accepted).toEqual({ result: card, body: null });
+    await call(api.refuseSuggestion('d/1', 's1'), 'DELETE', '/api/decks/d%2F1/suggestions/s1', null);
   });
 
   it("should list and add a deck's cards", async () => {

@@ -195,9 +195,11 @@ export class StudySession {
     return correction === undefined ? card : { ...card, ...correction };
   });
   protected readonly failedCount = computed(() => this.failedCards().length);
-  /** Public deck cards are not the learner's to correct. */
-  protected readonly canEdit = computed(() => this.mode() !== 'test');
+  /** Public deck cards are not the learner's: a correction goes to their author instead. */
+  protected readonly suggesting = computed(() => this.mode() === 'test');
   protected readonly editing = signal(false);
+  /** Cards whose correction went to the author during this test. */
+  protected readonly suggestedCards = signal<ReadonlySet<string>>(new Set());
   protected readonly editedContent = computed<CardContent | null>(() => {
     const card = this.current();
     return card === undefined ? null : { front: card.front, back: card.back };
@@ -348,6 +350,14 @@ export class StudySession {
     const card = this.current();
     if (card !== undefined) {
       this.corrections.update((corrections) => ({ ...corrections, [card.id]: content }));
+    }
+    this.stopEditing();
+  }
+
+  protected suggested(): void {
+    const card = this.current();
+    if (card !== undefined) {
+      this.suggestedCards.update((cards) => new Set(cards).add(card.id));
     }
     this.stopEditing();
   }

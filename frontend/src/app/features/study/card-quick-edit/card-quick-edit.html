@@ -1,6 +1,8 @@
 <dialog class="quick-edit" #dialog aria-labelledby="quick-edit-title" (close)="onClose()">
   <form class="quick-edit__form" [formRoot]="form">
-    <h2 class="quick-edit__title" id="quick-edit-title">{{ 'study.edit.title' | transloco }}</h2>
+    <h2 class="quick-edit__title" id="quick-edit-title">
+      {{ (publicDeckId() === undefined ? 'study.edit.title' : 'study.suggest.title') | transloco }}
+    </h2>
 
     <div class="field">
       <label class="field__label" for="quick-edit-front">{{ 'cards.front' | transloco }}</label>
@@ -34,7 +36,9 @@
       }
     </div>
 
-    <p class="subtitle">{{ 'study.edit.keepsBox' | transloco }}</p>
+    <p class="subtitle">
+      {{ (publicDeckId() === undefined ? 'study.edit.keepsBox' : 'study.suggest.note') | transloco }}
+    </p>
 
     @if (formError(); as error) {
       <p class="alert" role="alert">{{ error | transloco }}</p>
@@ -44,7 +48,7 @@
         {{ 'common.cancel' | transloco }}
       </button>
       <button type="submit" class="button" [disabled]="form().submitting()">
-        {{ 'common.save' | transloco }}
+        {{ (publicDeckId() === undefined ? 'common.save' : 'study.suggest.send') | transloco }}
       </button>
     </div>
   </form>

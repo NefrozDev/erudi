@@ -60,6 +60,18 @@ export const screens: Screen[] = [
     },
   },
   { name: 'deck not found', url: '/decks/nope' },
+  { name: 'deck with corrections waiting', url: '/decks/d1', mock: { suggestions: true } },
+  { name: 'corrections', url: '/decks/d1/suggestions', mock: { suggestions: true } },
+  {
+    name: 'corrections, one accepted',
+    url: '/decks/d1/suggestions',
+    mock: { suggestions: true },
+    act: async (page) => {
+      await page.getByRole('button', { name: /^Accepter la correction de marie/ }).click();
+      await expect(page.getByRole('status')).toHaveText(/Correction acceptée/);
+    },
+  },
+  { name: 'corrections, none waiting', url: '/decks/d1/suggestions' },
   { name: 'edit deck', url: '/decks/d1/edit' },
   {
     name: 'edit deck, deleting',
@@ -126,6 +138,24 @@ export const screens: Screen[] = [
     },
   },
   { name: 'public test', url: '/explore/p1/test' },
+  {
+    name: 'public test, suggesting a correction',
+    url: '/explore/p1/test',
+    act: async (page) => {
+      await page.getByRole('button', { name: 'Proposer une correction' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    },
+  },
+  {
+    name: 'public test, correction sent',
+    url: '/explore/p1/test',
+    act: async (page) => {
+      await page.getByRole('button', { name: 'Proposer une correction' }).click();
+      await page.getByLabel('Verso').fill('Bruxelles-Capitale');
+      await page.getByRole('button', { name: 'Envoyer' }).click();
+      await expect(page.getByText('Merci ! Ta correction est envoyée')).toBeVisible();
+    },
+  },
   { name: 'report', url: '/explore/p1/report' },
   {
     name: 'report with an error',

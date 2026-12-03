@@ -16,7 +16,7 @@ describe('PublishForm', () => {
       dueCount: 0,
       level: 2,
       published: false,
-      masteredCount: 0,
+      masteredCount: 0, suggestionCount: 0,
     },
     {
       id: 'd2',
@@ -25,7 +25,7 @@ describe('PublishForm', () => {
       dueCount: 3,
       level: 3,
       published: true,
-      masteredCount: 0,
+      masteredCount: 0, suggestionCount: 0,
     },
     {
       id: 'd3',
@@ -34,7 +34,7 @@ describe('PublishForm', () => {
       dueCount: 0,
       level: 0,
       published: false,
-      masteredCount: 0,
+      masteredCount: 0, suggestionCount: 0,
     },
   ];
   const publication: Publication = {

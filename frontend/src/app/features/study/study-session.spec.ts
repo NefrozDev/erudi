@@ -49,6 +49,7 @@ describe('StudySession', () => {
   };
   const exploreApi = {
     testCards: vi.fn<(deckId: string) => Observable<TestCard[]>>(),
+    suggest: vi.fn<(deckId: string, cardId: string, content: CardContent) => Observable<void>>(),
     saveResult: vi.fn<(deckId: string, known: number, total: number) => Observable<TestResult>>(),
   };
   const sounds = { play: vi.fn<(sound: 'knew' | 'again') => void>() };
@@ -68,6 +69,7 @@ describe('StudySession', () => {
     api.cards.mockReset().mockReturnValue(of(cards));
     api.answer.mockReset().mockReturnValue(of({ box: 3, dueOn: '2026-11-11' }));
     exploreApi.testCards.mockReset().mockReturnValue(of(testCards));
+    exploreApi.suggest.mockReset().mockReturnValue(of(undefined));
     decksApi.updateCard
       .mockReset()
       .mockImplementation((cardId, content) =>
@@ -679,10 +681,80 @@ describe('StudySession', () => {
       expect(cardText()).toBe('to run short of');
     });
 
-    it('should not offer corrections in a test of someone else’s deck', async () => {
-      await render('test', 'p1');
+  });
 
+  describe('suggesting a correction in a test of someone else’s deck', () => {
+    async function openSuggestion(): Promise<void> {
+      await render('test', 'p1');
+      await click(buttonNamed(host, 'Retourner la carte'));
+      await click(query(host, 'button[aria-label="Proposer une correction"]'));
+    }
+
+    function type(selector: string, value: string): void {
+      const field = query<HTMLTextAreaElement>(host, selector);
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+    }
+
+    it('should send the correction to the author, leaving the card as it is', async () => {
+      await openSuggestion();
       expect(host.querySelector('button[aria-label="Modifier la carte"]')).toBeNull();
+      expect(textOf(host, '#quick-edit-title')).toBe('Proposer une correction');
+      expect(textOf(host, 'app-card-quick-edit .subtitle')).toContain("ton nom d'utilisateur");
+      const before = cardText();
+      type('#quick-edit-back', 'Bruxelles-Capitale');
+
+      await click(buttonNamed(host, 'Envoyer'));
+
+      expect(exploreApi.suggest).toHaveBeenCalledExactlyOnceWith('p1', testCards[0].id, {
+        front: testCards[0].front,
+        back: 'Bruxelles-Capitale',
+      });
+      expect(decksApi.updateCard).not.toHaveBeenCalled();
+      expect(host.querySelector('app-card-quick-edit')).toBeNull();
+      expect(cardText()).toBe(before);
+      expect(textOf(host, '.study__suggested')).toBe("Merci ! Ta correction est envoyée à l'auteur.");
+      expect(document.activeElement).toBe(
+        query(host, 'button[aria-label="Proposer une correction"]'),
+      );
+    });
+
+    it('should only thank the learner on the card they corrected', async () => {
+      await openSuggestion();
+      type('#quick-edit-back', 'Autre chose');
+      await click(buttonNamed(host, 'Envoyer'));
+
+      await click(buttonNamed(host, 'Je savais'));
+
+      expect(textOf(host, '.study__suggested')).toBe('');
+      expect(query(host, '.study__suggested').getAttribute('role')).toBe('status');
+    });
+
+    it('should not send a correction that changes nothing', async () => {
+      await openSuggestion();
+
+      await click(buttonNamed(host, 'Envoyer'));
+
+      expect(exploreApi.suggest).not.toHaveBeenCalled();
+      expect(textOf(host, 'app-card-quick-edit [role="alert"]')).toBe(
+        "Modifie le recto ou le verso avant d'envoyer.",
+      );
+    });
+
+    it.each([
+      [404, "Cette carte n'est plus publiée."],
+      [409, 'Tu as déjà 100 corrections en attente. Attends que les auteurs y répondent.'],
+      [500, "L'enregistrement a échoué. Réessaie dans un instant."],
+    ])('should explain a %s answer, keeping the dialog open', async (status, message) => {
+      exploreApi.suggest.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+      await openSuggestion();
+      type('#quick-edit-front', 'Autre recto');
+
+      await click(buttonNamed(host, 'Envoyer'));
+
+      expect(textOf(host, 'app-card-quick-edit [role="alert"]')).toBe(message);
+      expect(host.querySelector('app-card-quick-edit')).not.toBeNull();
+      expect(textOf(host, '.study__suggested')).toBe('');
     });
   });
 

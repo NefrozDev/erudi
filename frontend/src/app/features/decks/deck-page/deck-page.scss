@@ -22,6 +22,33 @@
   margin-top: 8px;
 }
 
+// Corrections waiting for the author: a badge with their count, leading to them.
+.deck-page__suggestions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--color-violet-dark);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--color-violet-soft);
+  }
+}
+
+.deck-page__badge {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--color-violet);
+  color: var(--color-surface);
+  font-size: 0.875rem;
+}
+
 .deck-page__title {
   font-size: 2rem;
   overflow-wrap: anywhere;

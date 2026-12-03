@@ -27,6 +27,12 @@
       {{ cardCountKey() | transloco: { count: deck.value().cardCount } }} ·
       {{ 'decks.due' | transloco: { count: deck.value().dueCount } }}
     </p>
+    @if (deck.value().suggestionCount > 0) {
+      <a class="card deck-page__suggestions" [routerLink]="['/decks', deckId(), 'suggestions']">
+        <span class="deck-page__badge" aria-hidden="true">{{ deck.value().suggestionCount }}</span>
+        {{ suggestionCountKey() | transloco: { count: deck.value().suggestionCount } }}
+      </a>
+    }
 
     <!-- Side by side on a desktop window: studying on the left, the deck's progress on the right. -->
     <div class="deck-page__columns">

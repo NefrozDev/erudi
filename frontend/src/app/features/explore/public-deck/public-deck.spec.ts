@@ -29,7 +29,7 @@ describe('PublicDeckPage', () => {
     dueCount: 420,
     level: 1,
     published: false,
-    masteredCount: 0,
+    masteredCount: 0, suggestionCount: 0,
   };
   const api = {
     get: vi.fn<(deckId: string) => Observable<PublicDeck>>(),

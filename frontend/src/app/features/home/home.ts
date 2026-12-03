@@ -51,6 +51,8 @@ interface DeckRow {
   dueCount: number;
   level: number;
   published: boolean;
+  suggestionCount: number;
+  suggestionKey: string;
 }
 
 /**
@@ -154,6 +156,8 @@ function toRow(deck: Deck): DeckRow {
     dueCount: deck.dueCount,
     level: deck.level,
     published: deck.published,
+    suggestionCount: deck.suggestionCount,
+    suggestionKey: countKey('decks.suggestionCount', deck.suggestionCount),
   };
 }
 

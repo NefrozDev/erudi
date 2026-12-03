@@ -83,6 +83,11 @@
                   <span class="deck-row__status">
                     {{ deck.statusKey | transloco: { count: deck.dueCount } }}
                   </span>
+                  @if (deck.suggestionCount > 0) {
+                    <span class="deck-row__suggestions">
+                      {{ deck.suggestionKey | transloco: { count: deck.suggestionCount } }}
+                    </span>
+                  }
                 </span>
                 <app-box-meter [level]="deck.level" />
                 <span class="visually-hidden">

@@ -123,6 +123,9 @@ export class DeckPage {
     return relativeDay(new Date(year, month - 1, date), new Date(), this.language);
   });
   protected readonly numberFormat = new Intl.NumberFormat(this.language);
+  protected readonly suggestionCountKey = computed(() =>
+    countKey('decks.suggestionCount', this.deck.hasValue() ? this.deck.value().suggestionCount : 0),
+  );
   protected readonly cardCountKey = computed(() =>
     countKey('decks.cards', this.deck.hasValue() ? this.deck.value().cardCount : 0),
   );

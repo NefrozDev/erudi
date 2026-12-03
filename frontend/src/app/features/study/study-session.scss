@@ -469,3 +469,12 @@
 .study__stat-value--again {
   color: var(--color-danger);
 }
+
+// A correction sent to the author: a short line under the progress bar, empty otherwise
+// (and then without height). Never hidden, so the live region stays announced.
+.study__suggested {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}

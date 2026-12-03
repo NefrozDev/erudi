@@ -13,6 +13,8 @@ export interface MockOptions {
   noResults?: boolean;
   /** Six cards to study instead of two: enough for Plic's scene, every five known answers. */
   longSession?: boolean;
+  /** Other learners suggested corrections of the first deck's cards. */
+  suggestions?: boolean;
   /** The intro was already seen on this device, so signing out leads to the sign-in screen. */
   introSeen?: boolean;
 }
@@ -32,6 +34,7 @@ const decks = [
     level: 2,
     published: true,
     masteredCount: 1,
+    suggestionCount: 0,
   },
   {
     id: 'd2',
@@ -41,6 +44,7 @@ const decks = [
     level: 4,
     published: false,
     masteredCount: 2,
+    suggestionCount: 0,
   },
 ];
 
@@ -62,7 +66,9 @@ const publicDeck = {
 /** Answers every /api call the app makes, like the real API would for these data. */
 export async function mockApi(page: Page, options: MockOptions = {}): Promise<void> {
   const session = options.session ?? 'learner';
-  const myDecks = options.noDecks ? [] : decks;
+  const myDecks = options.noDecks
+    ? []
+    : decks.map((d) => (options.suggestions && d.id === 'd1' ? { ...d, suggestionCount: 2 } : d));
 
   if (options.introSeen ?? true) {
     await page.addInitScript(() => localStorage.setItem('erudi.onboarding-seen', 'true'));
@@ -105,6 +111,35 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
         return json(own.map(({ id, front, box }) => ({ id, front, box })));
       }
       if (rest === '/cards' && method === 'POST') return json(cards[0], 201);
+      if (rest === '/suggestions') {
+        return json(
+          options.suggestions && found.id === 'd1'
+            ? [
+                {
+                  id: 'g1',
+                  cardId: 'c2',
+                  currentFront: 'to have',
+                  currentBack: 'avoir',
+                  front: 'to have',
+                  back: 'avoir, posséder',
+                  author: 'marie',
+                  suggestedAt: '2026-11-17T10:00:00Z',
+                },
+                {
+                  id: 'g2',
+                  cardId: 'c3',
+                  currentFront: 'to go',
+                  currentBack: 'aller',
+                  front: 'to go (went, gone)',
+                  back: 'aller',
+                  author: 'paul',
+                  suggestedAt: '2026-11-18T08:00:00Z',
+                },
+              ]
+            : [],
+        );
+      }
+      if (rest.endsWith('/accept')) return json(cards[1]);
       if (rest === '/publication' && method === 'GET') {
         return found.published
           ? json({
@@ -161,6 +196,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
               successRate: null,
               cardCount: 0,
               masteredCount: 0,
+              suggestionCount: 0,
               lastDays,
               secondsPerCard: 10,
               milestones: {
@@ -184,6 +220,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
               successRate: 76,
               cardCount: 5,
               masteredCount: 2,
+              suggestionCount: 0,
               lastDays,
               secondsPerCard: 9,
               milestones: {
@@ -247,6 +284,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
       // The copy opens as d1, a deck the mock knows.
       if (rest === '/copies') return json(decks[0], 201);
       if (rest === '/reports') return route.fulfill({ status: 204 });
+      if (rest.endsWith('/suggestions')) return route.fulfill({ status: 204 });
     }
 
     return notFound();

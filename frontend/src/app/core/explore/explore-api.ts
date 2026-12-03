@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Deck } from '../decks/decks-api';
+import { CardContent, Deck } from '../decks/decks-api';
 
 export type DeckCategory =
   | 'languages'
@@ -112,6 +112,18 @@ export class ExploreApi {
   /** Copies the deck into the learner's account. Fails with 409 at 200 decks. */
   copy(deckId: string): Observable<Deck> {
     return this.http.post<Deck>(`${publicDeckUrl(deckId)}/copies`, null);
+  }
+
+  /**
+   * Suggests a correction of one of the deck's cards to its author. Fails with 400 when it
+   * changes nothing, 404 when the card or the publication is gone, 409 for the author or past
+   * 100 suggestions waiting.
+   */
+  suggest(deckId: string, cardId: string, content: CardContent): Observable<void> {
+    return this.http.post<void>(
+      `${publicDeckUrl(deckId)}/cards/${encodeURIComponent(cardId)}/suggestions`,
+      content,
+    );
   }
 
   report(deckId: string, reason: ReportReason, details: string): Observable<void> {
