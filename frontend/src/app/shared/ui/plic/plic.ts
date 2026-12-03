@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
 
-export type PlicMood = 'happy' | 'surprised' | 'proud' | 'sleepy' | 'magician';
+export type PlicMood = 'happy' | 'surprised' | 'proud' | 'sleepy' | 'magician' | 'idle';
 
 export interface Spike {
   angle: number;

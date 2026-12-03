@@ -66,11 +66,19 @@
   }
 
   .tab-bar__brand {
-    display: block;
+    display: flex;
+    gap: 10px;
+    align-items: center;
     margin: 0 16px 24px;
     color: var(--color-violet);
     font-size: 1.75rem;
     font-weight: 700;
+  }
+
+  .tab-bar__plic {
+    --plic-size: 44px;
+
+    flex: none;
   }
 
   .tab-bar__link {

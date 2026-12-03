@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Plic } from '../../shared/ui/plic/plic';
 
 interface Tab {
   path: string;
@@ -21,7 +22,7 @@ const TABS: readonly Tab[] = [
  */
 @Component({
   selector: 'app-tab-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe],
+  imports: [Plic, RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe],
   templateUrl: './tab-shell.html',
   styleUrl: './tab-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

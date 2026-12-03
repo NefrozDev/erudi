@@ -146,6 +146,34 @@ svg {
     }
   }
 
+  // Idle, the brand beside "Erudi": a slow breath, spikes and arms swaying, one blink. Before
+  // the waving rule, which also animates the right arm.
+  :host([data-mood='idle']) svg {
+    transform-origin: 50% 95%;
+    animation: plic-breathe 4.5s ease-in-out;
+  }
+
+  :host([data-mood='idle']) .plic__spikes {
+    transform-origin: 100px 116px;
+    animation: plic-sway 4.5s ease-in-out;
+  }
+
+  :host([data-mood='idle']) .plic__eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: plic-blink 4.5s ease-in-out;
+  }
+
+  :host([data-mood='idle']) .plic__arm-left {
+    transform-origin: 46px 112px;
+    animation: plic-swing 4.5s ease-in-out;
+  }
+
+  :host([data-mood='idle']) .plic__arm {
+    transform-origin: 154px 112px;
+    animation: plic-swing 4.5s ease-in-out -2.25s reverse;
+  }
+
   // The arm swings out from its shoulder (viewBox units) and up beside the head.
   :host([data-waving]) .plic__arm {
     transform-origin: 162px 116px;
@@ -173,6 +201,22 @@ svg {
 
   42% {
     transform: translate(20px, -14px) rotate(-170deg);
+  }
+}
+
+// Each grain-of-rice arm rocks a little at its shoulder.
+@keyframes plic-swing {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  30% {
+    transform: rotate(8deg);
+  }
+
+  70% {
+    transform: rotate(-5deg);
   }
 }
 

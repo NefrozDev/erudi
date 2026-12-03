@@ -62,4 +62,13 @@ describe('TabShell', () => {
     expect(current.map((link) => link.textContent?.trim())).toEqual([label]);
     expect(current[0].classList).toContain('tab-bar__link--active');
   });
+
+  it('should show an idle Plic beside the brand, hidden from assistive technologies', async () => {
+    const host = await open('/');
+
+    const brand = host.querySelector('.tab-bar__brand');
+    expect(brand?.getAttribute('aria-hidden')).toBe('true');
+    expect(brand?.textContent?.trim()).toBe('Erudi');
+    expect(brand?.querySelector('app-plic')?.getAttribute('data-mood')).toBe('idle');
+  });
 });

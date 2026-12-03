@@ -14,6 +14,9 @@ const withPlic = screens.filter((screen) =>
   ].includes(screen.name),
 );
 
+// The screen's own Plic, not the one beside the brand of a desktop window.
+const PLIC = 'app-plic:not(.tab-bar__plic)';
+
 test.describe('Plic stops moving by itself within five seconds (2.2.2)', () => {
   test.use({ reducedMotion: 'no-preference' });
 
@@ -21,10 +24,11 @@ test.describe('Plic stops moving by itself within five seconds (2.2.2)', () => {
     test(screen.name, async ({ page }) => {
       await openScreen(page, screen);
 
-      const ends = await page.evaluate(() =>
-        (document.querySelector('app-plic')?.getAnimations({ subtree: true }) ?? []).map(
+      const ends = await page.evaluate((plic) =>
+        (document.querySelector(plic)?.getAnimations({ subtree: true }) ?? []).map(
           (animation) => animation.effect?.getComputedTiming().endTime,
         ),
+        PLIC,
       );
       expect(ends.length, 'Plic moves').toBeGreaterThan(0);
       for (const end of ends) {
@@ -38,16 +42,41 @@ test.describe('Plic stops moving by itself within five seconds (2.2.2)', () => {
     await openScreen(page, home);
     const running = () =>
       page.evaluate(
-        () =>
-          (document.querySelector('app-plic')?.getAnimations({ subtree: true }) ?? []).filter(
+        (plic) =>
+          (document.querySelector(plic)?.getAnimations({ subtree: true }) ?? []).filter(
             (animation) => animation.playState === 'running',
           ).length,
+        PLIC,
       );
     await expect.poll(running, { timeout: 7000 }).toBe(0);
 
-    await page.locator('app-plic').click();
+    await page.locator(PLIC).click();
 
     expect(await running()).toBeGreaterThan(0);
+  });
+});
+
+test.describe('The idle Plic beside the brand', () => {
+  test('stops within five seconds on a desktop window, and keeps still with reduced motion', async ({
+    browser,
+  }) => {
+    const [home] = screens.filter((screen) => screen.name === 'home without decks');
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion });
+      await openScreen(page, home);
+      const ends = await page.evaluate(() =>
+        (document.querySelector('.tab-bar__plic')?.getAnimations({ subtree: true }) ?? []).map(
+          (animation) => Number(animation.effect?.getComputedTiming().endTime),
+        ),
+      );
+      if (reducedMotion === 'reduce') {
+        expect(ends).toHaveLength(0);
+      } else {
+        expect(ends.length, 'Plic moves').toBeGreaterThan(0);
+        expect(Math.max(...ends)).toBeLessThanOrEqual(5000);
+      }
+      await page.close();
+    }
   });
 });
 
@@ -58,10 +87,11 @@ test.describe('Plic keeps still when the device asks for reduced motion', () => 
     test(screen.name, async ({ page }) => {
       await openScreen(page, screen);
       // Even when asked to play again.
-      await page.locator('app-plic').dispatchEvent('click');
+      await page.locator(PLIC).dispatchEvent('click');
 
       const plicAnimations = await page.evaluate(
-        () => document.querySelector('app-plic')?.getAnimations({ subtree: true }).length,
+        (plic) => document.querySelector(plic)?.getAnimations({ subtree: true }).length,
+        PLIC,
       );
       expect(plicAnimations).toBe(0);
     });

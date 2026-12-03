@@ -49,6 +49,16 @@ describe('Plic', () => {
     expect(waving.querySelectorAll('.plic__arm > ellipse')).toHaveLength(1);
   });
 
+  it('should rest with open eyes and both rice-grain arms in their own groups when idle', async () => {
+    const host = await render('idle');
+
+    expect(host.dataset['mood']).toBe('idle');
+    expect(host.querySelectorAll('.plic__eyes circle[r="12"]')).toHaveLength(2);
+    expect(host.querySelectorAll('.plic__arm-left > ellipse, .plic__arm > ellipse')).toHaveLength(2);
+    expect(host.querySelector('.plic__cheer')).toBeNull();
+    expect(host.querySelector('.plic__drop')).toBeNull();
+  });
+
   it('should open a round mouth and shed droplets when surprised', async () => {
     const host = await render('surprised');
 
