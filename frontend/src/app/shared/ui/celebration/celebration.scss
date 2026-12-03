@@ -76,7 +76,7 @@ svg {
   }
 }
 
-// Car: in from the left, a hard stop with a thumbs up, then off to the right.
+// Car: in from the left, a hard stop with a wave, then off to the right.
 .cel-car {
   animation: cel-drive $duration both;
 }
@@ -236,13 +236,13 @@ svg {
   }
 }
 
-// The thumb rises from the shoulder while the car stands still.
-.cel-car__thumb {
-  transform-origin: 100% 100%;
-  animation: cel-thumb $duration both;
+// The arm rises from the shoulder while the car stands still.
+.cel-car__arm {
+  transform-origin: 70% 100%;
+  animation: cel-arm $duration both;
 }
 
-@keyframes cel-thumb {
+@keyframes cel-arm {
   0%,
   32% {
     transform: scale(0) rotate(40deg);
@@ -297,7 +297,7 @@ svg {
   }
 }
 
-// Podium: Plic hops and flexes; four flashes, never three in a second (WCAG 2.3.1).
+// Podium: Plic hops and cheers; four flashes, never three in a second (WCAG 2.3.1).
 .cel-podium__plic {
   animation: cel-hop $duration ease-in-out;
 }
@@ -318,39 +318,22 @@ svg {
   }
 }
 
-// Four flexes: the forearm curls in from the elbow (its bottom) as the biceps swells up
-// from the upper arm, with strain lines at the peak.
-.cel-podium__forearm {
-  transform-origin: 50% 100%;
-  animation: cel-curl 0.6s ease-in-out 4;
+// Four pumps of the raised arms, turning at the shoulder (the bottom of their box), with
+// strain lines at the peak.
+.cel-podium__arm {
+  transform-origin: 20% 100%;
+  animation: cel-pump 0.6s ease-in-out 4;
 }
 
-@keyframes cel-curl {
+@keyframes cel-pump {
   0%,
   100% {
-    transform: rotate(14deg);
+    transform: rotate(0);
   }
 
   45%,
   60% {
-    transform: rotate(-10deg);
-  }
-}
-
-.cel-podium__biceps {
-  transform-origin: 50% 100%;
-  animation: cel-bulge 0.6s ease-in-out 4;
-}
-
-@keyframes cel-bulge {
-  0%,
-  100% {
-    transform: scale(0.55, 0.35);
-  }
-
-  45%,
-  60% {
-    transform: scale(1.1, 1.2);
+    transform: translateY(-6px) rotate(-14deg);
   }
 }
 

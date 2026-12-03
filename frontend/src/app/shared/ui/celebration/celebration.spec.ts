@@ -34,8 +34,8 @@ describe('Celebration', () => {
   });
 
   it.each([
-    ['car', ['.cel-car', '.cel-car__ride', '.cel-car__thumb', '.cel-car__wheel', '.cel-car__puff', '.cel-car__dust']],
-    ['podium', ['.cel-podium__forearm', '.cel-podium__biceps', '.cel-podium__strain', '.cel-podium__flash']],
+    ['car', ['.cel-car', '.cel-car__ride', '.cel-car__arm', '.cel-car__wheel', '.cel-car__puff', '.cel-car__dust']],
+    ['podium', ['.cel-podium__arm', '.cel-podium__strain', '.cel-podium__flash']],
     ['lab', ['.cel-lab__arm', '.cel-lab__glow', '.cel-lab__sparkle']],
     ['gift', ['.cel-gift__lid', '.cel-gift__arm', '.cel-gift__confetti']],
     ['rocket', ['.cel-rocket', '.cel-rocket__flame', '.cel-rocket__star']],
